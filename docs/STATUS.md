@@ -1,1 +1,1 @@
-The project has not yet started.
+The project has not yet started. OpenCode V2 permissions are configured in `opencode.json`.
