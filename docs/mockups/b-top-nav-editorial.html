@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Accountable mockup B: Top nav, editorial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sea: #06D6A0; --sea-text: #04A57B; --marigold: #FFC145; --marigold-text: #B8860B;
+    --coral: #F78C6B; --cerulean: #118AB2; --raspberry: #EF476F; --midnight: #073B4C;
+    --mist: #CDD8DB; --page: #F0F4F5; --neg: #3D6A78; --lost: #9FB3B9; --muted: #5B7C87;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Instrument Sans", sans-serif; background: var(--page); color: var(--midnight); font-size: 15px; }
+  .mono { font-family: "JetBrains Mono", monospace; }
+  .topnav { display: flex; align-items: center; gap: 40px; padding: 20px 56px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; }
+  .brand .mark { width: 30px; height: 30px; border-radius: 50%; background: var(--midnight); color: var(--sea); display: grid; place-items: center; font-weight: 700; font-size: 15px; }
+  .tabs { display: flex; gap: 6px; background: #fff; padding: 5px; border-radius: 999px; }
+  .tabs a { padding: 9px 18px; border-radius: 999px; color: var(--muted); text-decoration: none; font-weight: 500; }
+  .tabs a.active { background: var(--midnight); color: #fff; }
+  .right { margin-left: auto; display: flex; gap: 12px; align-items: center; }
+  .search { background: #fff; border-radius: 999px; padding: 10px 18px; color: var(--muted); width: 260px; }
+  .btn { background: var(--sea); color: var(--midnight); border: 0; border-radius: 999px; padding: 11px 20px; font: 600 14px "Instrument Sans"; }
+  main { padding: 16px 56px 56px; }
+  .section-label { font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 8px 0 18px; }
+  .hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 24px; margin-bottom: 24px; }
+  .hero-text { padding: 20px 0; }
+  .serif { font-family: "Instrument Serif", serif; font-weight: 400; }
+  .hero h1 { font-family: "Instrument Serif", serif; font-weight: 400; font-size: 54px; line-height: 1.05; }
+  .hero h1 em { color: var(--sea-text); }
+  .hero p { color: var(--muted); margin-top: 14px; font-size: 16px; max-width: 520px; }
+  .big { font-family: "JetBrains Mono", monospace; font-size: 46px; font-weight: 600; margin-top: 26px; letter-spacing: -.02em; }
+  .big-label { font-weight: 600; color: var(--muted); text-transform: uppercase; font-size: 12px; letter-spacing: .08em; margin-top: 22px; }
+  .panel { background: #fff; border-radius: 20px; padding: 28px; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+  .stat { padding: 18px 8px; }
+  .stat:nth-child(odd) { padding-left: 0; }
+  .stat .l { color: var(--muted); font-size: 13px; }
+  .stat .v { font-family: "JetBrains Mono", monospace; font-size: 26px; font-weight: 600; margin-top: 6px; }
+  .stat .s { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 24px; margin-bottom: 24px; }
+  .ph { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+  .ph h3 { font-family: "Instrument Serif", serif; font-weight: 400; font-size: 28px; }
+  .seg { display: flex; background: var(--page); border-radius: 999px; padding: 4px; }
+  .seg span { padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .seg span.on { background: #fff; color: var(--midnight); }
+  .legend { display: flex; gap: 18px; font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .fu { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 14px 16px; border-radius: 14px; background: var(--page); margin-bottom: 10px; align-items: center; }
+  .fu.over { background: #FDE8ED; }
+  .fu b { font-weight: 600; }
+  .fu .m { color: var(--muted); font-size: 13px; }
+  .fu .d { margin-left: 8px; font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 600; }
+  .fu.over .d { color: #C0234A; }
+  .check { width: 30px; height: 30px; border-radius: 50%; background: #fff; display: grid; place-items: center; grid-row: span 2; }
+  .tl { position: relative; padding-left: 26px; }
+  .tl-item { position: relative; padding: 0 0 18px; }
+  .tl-item::before { content: ""; position: absolute; left: -21px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--c, var(--cerulean)); }
+  .tl-item::after { content: ""; position: absolute; left: -17px; top: 20px; bottom: 0; width: 2px; background: #E6EDEF; }
+  .tl-item:last-child::after { display: none; }
+  .tl-item b { font-weight: 600; }
+  .tl-item .m { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .tl-item .t { font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--muted); float: right; }
+  /* Pipeline */
+  .board-strip { display: flex; gap: 56px; align-items: flex-end; margin-bottom: 24px; }
+  .board-strip h1 { font-family: "Instrument Serif", serif; font-weight: 400; font-size: 54px; }
+  .board-strip .l { color: var(--muted); font-size: 13px; }
+  .board-strip .v { font-family: "JetBrains Mono", monospace; font-size: 28px; font-weight: 600; }
+  .board { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; }
+  .col { border-radius: 20px; padding: 16px; min-height: 560px; }
+  .col-head { padding: 4px 4px 16px; }
+  .col-title { display: flex; justify-content: space-between; align-items: center; }
+  .col-title .n { font-weight: 700; font-size: 16px; }
+  .pill { font-family: "JetBrains Mono", monospace; font-size: 12px; padding: 3px 9px; border-radius: 999px; font-weight: 600; }
+  .col-figs { font-family: "JetBrains Mono", monospace; font-size: 18px; font-weight: 600; margin-top: 10px; }
+  .col-figs small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+  .card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 12px; }
+  .card .t { font-weight: 600; font-size: 15px; }
+  .card .o { color: var(--muted); font-size: 13px; margin-top: 3px; }
+  .card .v { font-family: "JetBrains Mono", monospace; font-size: 17px; font-weight: 600; margin-top: 14px; }
+  .card .row { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--muted); }
+  .card.late { background: #FFF4F6; }
+  .late-tag { background: var(--raspberry); color: #fff; padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+  .card.dragging { transform: rotate(2deg) translateY(-4px); box-shadow: 0 16px 32px rgba(7,59,76,.18); }
+  .drop-slot { height: 70px; border-radius: 14px; background: rgba(255,255,255,.6); margin-bottom: 12px; }
+  .add { width: 100%; border: 0; background: rgba(255,255,255,.6); color: var(--midnight); font: 600 13px "Instrument Sans"; padding: 12px; border-radius: 14px; }
+  .divider { height: 64px; }
+</style>
+</head>
+<body>
+<header class="topnav">
+  <div class="brand"><div class="mark">A</div>Accountable</div>
+  <nav class="tabs">
+    <a class="active" href="#">Dashboard</a><a href="#">Organizations</a><a href="#">Contacts</a><a href="#">Deals</a><a href="#">Pipeline</a>
+  </nav>
+  <div class="right"><div class="search">Search</div><button class="btn">Add deal</button></div>
+</header>
+
+<main>
+  <div class="section-label">Screen 1 of 2: Dashboard</div>
+  <section class="hero">
+    <div class="hero-text">
+      <h1>Good morning, Ricky.<br><em>Two deals won</em> this month.</h1>
+      <p>Here is the open pipeline, what is expected to close, and the follow-ups that need you this week.</p>
+      <div class="big-label">Expected revenue from open deals</div>
+      <div class="big">US$409,075</div>
+    </div>
+    <div class="panel stats">
+      <div class="stat"><div class="l">Open pipeline</div><div class="v">US$933,500</div><div class="s"><span class="mono">13</span> open deals</div></div>
+      <div class="stat"><div class="l">Late deals</div><div class="v" style="color:#C0234A">3</div><div class="s">Open past their close date</div></div>
+      <div class="stat"><div class="l">Revenue won this month</div><div class="v">US$122,000</div><div class="s">October: <span class="mono">US$141,000</span></div></div>
+      <div class="stat"><div class="l">Deals won this month</div><div class="v">2</div><div class="s">October: <span class="mono">5</span></div></div>
+    </div>
+  </section>
+
+  <section class="grid">
+    <div class="panel">
+      <div class="ph"><h3>Won over 6 months</h3><div class="seg"><span class="on">Both</span><span>Revenue</span><span>Deals</span></div></div>
+      <svg id="combo" width="100%" height="280" viewBox="0 0 700 280"></svg>
+      <div class="legend"><span><i style="background:#FFD98A"></i>Deals won</span><span><i style="background:#04A57B"></i>Revenue won, US$</span></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><h3>Sales funnel</h3></div>
+      <svg id="funnel" width="100%" height="300" viewBox="0 0 420 300"></svg>
+    </div>
+  </section>
+
+  <section class="grid" style="grid-template-columns:1fr 1fr">
+    <div class="panel">
+      <div class="ph"><h3>Follow-ups</h3><span class="mono" style="color:var(--muted);font-size:13px">2 overdue, 2 coming up</span></div>
+      <div class="fu over"><div><b>Call about renewal terms</b></div><div class="check">&#10003;</div><div class="m">Priya Shah, Northwind Logistics <span class="d">3 days late</span></div></div>
+      <div class="fu over"><div><b>Send revised proposal</b></div><div class="check">&#10003;</div><div class="m">Harbor Health, platform rollout <span class="d">1 day late</span></div></div>
+      <div class="fu"><div><b>Demo for finance team</b></div><div class="check">&#10003;</div><div class="m">Leo Martin, Brightline Retail <span class="d">Today</span></div></div>
+      <div class="fu"><div><b>Check in after trial</b></div><div class="check">&#10003;</div><div class="m">Atlas Foods, pilot <span class="d">Thu 26 Nov</span></div></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><h3>Recent activity</h3></div>
+      <div class="tl">
+        <div class="tl-item" style="--c:#06D6A0"><span class="t">10:42</span><b>Moved from Negotiation to Won</b><div class="m">Cobalt Energy, annual licence, <span class="mono">US$64,000</span></div></div>
+        <div class="tl-item" style="--c:#118AB2"><span class="t">09:15</span><b>Call with Priya Shah</b><div class="m">Agreed to review pricing next week</div></div>
+        <div class="tl-item" style="--c:#F78C6B"><span class="t">Yesterday</span><b>Email to Leo Martin</b><div class="m">Sent the demo agenda</div></div>
+        <div class="tl-item" style="--c:#FFC145"><span class="t">Yesterday</span><b>Note on Harbor Health</b><div class="m">Procurement wants a 3-year term</div></div>
+        <div class="tl-item" style="--c:#3D6A78"><span class="t">23 Nov</span><b>Moved from Proposal to Negotiation</b><div class="m">Harbor Health, platform rollout</div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+  <div class="section-label">Screen 2 of 2: Pipeline</div>
+  <div class="board-strip">
+    <h1>Pipeline</h1>
+    <div><div class="l">Open value</div><div class="v">US$933,500</div></div>
+    <div><div class="l">Expected revenue</div><div class="v">US$409,075</div></div>
+    <div style="margin-left:auto"><button class="btn">Add deal</button></div>
+  </div>
+  <div class="board" id="board"></div>
+</main>
+
+<script>
+/**
+ * Mockup-only rendering from fixed sample data shared by all three mockups.
+ */
+const months = ["Jun", "Jul", "Aug", "Sep", "Oct", "Nov"];
+const revenue = [92000, 128000, 74000, 156000, 141000, 122000];
+const won = [3, 5, 2, 6, 5, 2];
+const fmt = n => "US$" + n.toLocaleString("en-US");
+
+// Bars for deal count (right axis) with the revenue line over them (left axis).
+(function combo() {
+  const svg = document.getElementById("combo");
+  const x0 = 70, x1 = 650, y0 = 240, top = 20;
+  const step = (x1 - x0) / 6;
+  let h = "";
+  [0, 50000, 100000, 150000, 200000].forEach(v => {
+    const y = y0 - v / 200000 * (y0 - top);
+    h += `<line x1="${x0}" x2="${x1}" y1="${y}" y2="${y}" stroke="#EDF2F3"/><text x="${x0 - 12}" y="${y + 4}" text-anchor="end" font-family="JetBrains Mono" font-size="11" fill="#5B7C87">${v ? "US$" + v / 1000 + "k" : "0"}</text>`;
+  });
+  const pts = [];
+  months.forEach((m, i) => {
+    const cx = x0 + step * (i + .5);
+    const bh = won[i] / 8 * (y0 - top);
+    h += `<rect x="${cx - 26}" y="${y0 - bh}" width="52" height="${bh}" rx="10" fill="#FFD98A"/>`;
+    h += `<text x="${cx}" y="${y0 - 10}" text-anchor="middle" font-family="JetBrains Mono" font-size="12" font-weight="600" fill="#073B4C">${won[i]}</text>`;
+    h += `<text x="${cx}" y="${y0 + 24}" text-anchor="middle" font-size="13" fill="#5B7C87">${m}</text>`;
+    pts.push([cx, y0 - revenue[i] / 200000 * (y0 - top)]);
+  });
+  h += `<polyline points="${pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="#04A57B" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+  pts.forEach(([x, y], i) => {
+    h += `<circle cx="${x}" cy="${y}" r="6" fill="#04A57B" stroke="#fff" stroke-width="3"/>`;
+    h += `<text x="${x}" y="${y - 14}" text-anchor="middle" font-family="JetBrains Mono" font-size="11" fill="#073B4C">${Math.round(revenue[i] / 1000)}k</text>`;
+  });
+  svg.innerHTML = h;
+})();
+
+// Stepped funnel: trapezoids whose width follows the cumulative value.
+(function funnel() {
+  const rows = [["New", 1646500, "#118AB2", "#fff"], ["Qualified", 1464500, "#FFC145", "#073B4C"], ["Proposal", 1236500, "#F78C6B", "#073B4C"], ["Negotiation", 1001500, "#3D6A78", "#fff"], ["Won", 713000, "#06D6A0", "#073B4C"]];
+  const svg = document.getElementById("funnel");
+  const cx = 210, maxW = 400, hgt = 54, gap = 4;
+  let h = "";
+  rows.forEach(([n, v, c, tc], i) => {
+    const w = v / rows[0][1] * maxW;
+    const wn = i < rows.length - 1 ? rows[i + 1][1] / rows[0][1] * maxW : w * .9;
+    const y = i * (hgt + gap);
+    h += `<path d="M${cx - w / 2},${y} L${cx + w / 2},${y} L${cx + wn / 2},${y + hgt} L${cx - wn / 2},${y + hgt} Z" fill="${c}"/>`;
+    h += `<text x="${cx}" y="${y + 23}" text-anchor="middle" font-size="13" font-weight="600" fill="${tc}">${n}</text>`;
+    h += `<text x="${cx}" y="${y + 41}" text-anchor="middle" font-family="JetBrains Mono" font-size="12" fill="${tc}">${fmt(v)}</text>`;
+  });
+  svg.innerHTML = h;
+})();
+
+const stages = [
+  ["New", "#118AB2", "#E1F1F7", 10, [["Data warehouse", "Atlas Foods", 48000, "15 Jan"], ["Support plan", "Pine & Co", 18000, "28 Jan"], ["Fleet tracking", "Northwind Logistics", 92000, "10 Feb"], ["Onboarding pack", "Brightline Retail", 24000, "20 Feb"]]],
+  ["Qualified", "#FFC145", "#FFF3D6", 25, [["POS upgrade", "Brightline Retail", 76000, "18 Dec"], ["Analytics seats", "Cobalt Energy", 42000, "12 Nov", true], ["Clinic scheduling", "Harbor Health", 110000, "30 Jan"]]],
+  ["Proposal", "#F78C6B", "#FDE7DF", 50, [["ERP migration", "Summit Manufacturing", 145000, "11 Dec"], ["Annual renewal", "Northwind Logistics", 68000, "20 Nov", true], ["Training days", "Pine & Co", 22000, "8 Jan"]]],
+  ["Negotiation", "#3D6A78", "#DDE7EA", 75, [["Platform rollout", "Harbor Health", 128500, "4 Dec"], ["Warehouse sensors", "Atlas Foods", 96000, "17 Nov", true], ["Fleet renewal", "Cobalt Energy", 64000, "15 Dec"]]],
+  ["Won", "#06D6A0", "#DAF7EE", 100, [["Annual licence", "Cobalt Energy", 64000, "24 Nov"], ["Kiosk rollout", "Brightline Retail", 58000, "12 Nov"]], 23, 713000],
+  ["Lost", "#9FB3B9", "#E6ECEE", 0, [["Lab integration", "Harbor Health", 36000, "3 Nov"]], 6, 214000],
+];
+document.getElementById("board").innerHTML = stages.map(([name, color, tint, p, cards, allCount, allTotal], si) => {
+  const open = si < 4;
+  const total = allTotal ?? cards.reduce((s, c) => s + c[2], 0);
+  const count = allCount ?? cards.length;
+  const darkPill = ["#118AB2", "#3D6A78"].includes(color);
+  const sub = open ? `Expected ${fmt(Math.round(total * p / 100))}` : "Not in open totals";
+  const body = cards.map(([t, o, v, d, late], ci) =>
+    `<div class="card${late ? " late" : ""}${si === 1 && ci === 0 ? " dragging" : ""}"><div class="t">${t}</div><div class="o">${o}</div><div class="v">${fmt(v)}</div><div class="row"><span>${p}%</span>${late ? `<span class="late-tag">Late, ${d}</span>` : `<span>Close ${d}</span>`}</div></div>` + (si === 2 && ci === 0 ? `<div class="drop-slot"></div>` : "")).join("");
+  const more = allCount ? `<button class="add" style="margin-bottom:10px">Show ${allCount - cards.length} more</button>` : "";
+  return `<div class="col" style="background:${tint}"><div class="col-head"><div class="col-title"><span class="n">${name}</span><span class="pill" style="background:${color};color:${darkPill ? "#fff" : "#073B4C"}">${count}</span></div><div class="col-figs">${fmt(total)}<small>${sub}</small></div></div>${body}${more}<button class="add">+ Add deal</button></div>`;
+}).join("");
+</script>
+</body>
+</html>

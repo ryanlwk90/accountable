@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Accountable mockup C: Compact command centre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sea: #06D6A0; --sea-text: #04A57B; --marigold: #FFC145; --marigold-text: #B8860B;
+    --coral: #F78C6B; --cerulean: #118AB2; --raspberry: #EF476F; --midnight: #073B4C;
+    --mist: #CDD8DB; --page: #F0F4F5; --neg: #3D6A78; --lost: #9FB3B9; --muted: #5B7C87;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Instrument Sans", sans-serif; background: var(--page); color: var(--midnight); font-size: 13px; }
+  .mono { font-family: "JetBrains Mono", monospace; }
+  .app { display: grid; grid-template-columns: 76px 1fr; min-height: 100vh; }
+  .rail { background: #fff; padding: 16px 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .rail .mark { width: 36px; height: 36px; border-radius: 10px; background: var(--midnight); color: var(--sea); display: grid; place-items: center; font-weight: 700; font-size: 16px; margin-bottom: 18px; }
+  .rail a { width: 60px; padding: 8px 0; border-radius: 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--muted); text-decoration: none; font-size: 10px; font-weight: 600; }
+  .rail a.active { background: var(--midnight); color: #fff; }
+  .rail a.active svg { stroke: var(--sea); }
+  .rail svg { width: 20px; height: 20px; }
+  main { padding: 20px 28px 40px; }
+  .section-label { font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 4px 0 12px; }
+  .bar { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+  h1 { font-size: 22px; font-weight: 700; }
+  .date { font-family: "JetBrains Mono", monospace; color: var(--muted); font-size: 12px; background: #fff; padding: 5px 10px; border-radius: 8px; }
+  .search { margin-left: auto; background: #fff; border-radius: 8px; padding: 8px 14px; color: var(--muted); width: 280px; }
+  .search kbd { float: right; font-family: "JetBrains Mono", monospace; font-size: 11px; background: var(--page); padding: 1px 6px; border-radius: 4px; }
+  .btn { background: var(--sea); color: var(--midnight); border: 0; border-radius: 8px; padding: 8px 14px; font: 600 13px "Instrument Sans"; }
+  .panel { background: #fff; border-radius: 12px; padding: 16px; }
+  .strip { display: grid; grid-template-columns: repeat(5, 1fr); background: #fff; border-radius: 12px; margin-bottom: 14px; }
+  .kpi { padding: 14px 18px; display: grid; grid-template-columns: 1fr auto; align-items: end; }
+  .kpi .l { color: var(--muted); font-weight: 500; grid-column: span 2; }
+  .kpi .v { font-family: "JetBrains Mono", monospace; font-size: 21px; font-weight: 600; margin-top: 6px; }
+  .grid { display: grid; gap: 14px; margin-bottom: 14px; }
+  .g-main { grid-template-columns: 2fr 1fr; }
+  .g-bottom { grid-template-columns: 1fr 1fr; }
+  .ph { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .ph h3 { font-size: 14px; font-weight: 600; }
+  .ph span { color: var(--muted); font-size: 12px; }
+  .legend { display: flex; gap: 14px; color: var(--muted); font-size: 12px; }
+  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; }
+  .flow { display: flex; align-items: stretch; gap: 6px; margin-top: 8px; }
+  .chip { flex: 1; border-radius: 10px; padding: 12px; }
+  .chip .n { font-weight: 600; font-size: 12px; }
+  .chip .v { font-family: "JetBrains Mono", monospace; font-size: 15px; font-weight: 600; margin-top: 6px; }
+  .chip .p { font-family: "JetBrains Mono", monospace; font-size: 11px; opacity: .8; margin-top: 2px; }
+  .arrow { display: grid; place-items: center; color: var(--muted); font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; }
+  td, th { padding: 8px 6px; text-align: left; }
+  th { color: var(--muted); font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+  tr + tr td { border-top: 1px solid #EDF2F3; }
+  td.r, th.r { text-align: right; }
+  .tag { padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; font-family: "JetBrains Mono", monospace; white-space: nowrap; }
+  .tag.late { background: var(--raspberry); color: #fff; }
+  .tag.soon { background: #E1F1F7; color: var(--cerulean); }
+  .type { display: inline-block; width: 46px; text-align: center; padding: 2px 0; border-radius: 6px; font-family: "JetBrains Mono", monospace; font-size: 10px; font-weight: 600; }
+  .done { border: 0; background: var(--page); border-radius: 6px; padding: 4px 9px; font: 600 12px "Instrument Sans"; color: var(--midnight); }
+  /* Pipeline */
+  .board { display: grid; grid-template-columns: repeat(4, 1fr) 170px 150px; gap: 10px; }
+  .col { background: #fff; border-radius: 12px; padding: 10px; min-height: 480px; }
+  .col.closed { background: #E6EDEF; }
+  .col-head { display: flex; align-items: center; gap: 7px; padding: 2px 2px 8px; font-weight: 600; }
+  .sw { width: 8px; height: 8px; border-radius: 2px; }
+  .col-head .c { margin-left: auto; font-family: "JetBrains Mono", monospace; color: var(--muted); font-size: 11px; }
+  .meter { height: 6px; border-radius: 999px; background: var(--page); margin: 0 2px 6px; overflow: hidden; }
+  .meter i { display: block; height: 100%; border-radius: 999px; }
+  .col-figs { display: flex; justify-content: space-between; font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--muted); padding: 0 2px 10px; }
+  .col-figs b { color: var(--midnight); font-weight: 600; }
+  .card { background: var(--page); border-radius: 8px; padding: 9px 10px; margin-bottom: 6px; display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; }
+  /* Closed columns are narrower, so their cards stack instead of using two columns. */
+  .col.closed .card { background: #fff; grid-template-columns: 1fr; }
+  .col.closed .card .d { text-align: left; }
+  .col.closed .card .t, .col.closed .card .o { white-space: normal; }
+  .card .t { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card .v { font-family: "JetBrains Mono", monospace; font-weight: 600; }
+  .card .o { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card .d { font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--muted); text-align: right; }
+  .card.dragging { background: #fff; transform: rotate(-1.5deg); box-shadow: 0 10px 24px rgba(7,59,76,.18); }
+  .drop-slot { height: 46px; border-radius: 8px; background: rgba(6,214,160,.16); margin-bottom: 6px; }
+  .add { width: 100%; border: 0; background: transparent; color: var(--muted); font: 600 12px "Instrument Sans"; padding: 6px; border-radius: 6px; text-align: left; }
+  .divider { height: 40px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <div class="mark">A</div>
+    <a class="active" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M2 21h20M8 7h4M8 11h4M8 15h4"/></svg>Orgs</a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Contacts</a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Deals</a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>Pipeline</a>
+  </aside>
+
+  <main>
+    <div class="section-label">Screen 1 of 2: Dashboard</div>
+    <div class="bar"><h1>Dashboard</h1><span class="date">Tue 24 Nov 2026</span><div class="search">Search records <kbd>/</kbd></div><button class="btn">Add deal</button></div>
+
+    <div class="strip">
+      <div class="kpi"><div class="l">Open pipeline</div><div class="v">US$933,500</div><svg width="64" height="24" id="sp1"></svg></div>
+      <div class="kpi"><div class="l">Expected revenue</div><div class="v">US$409,075</div><svg width="64" height="24" id="sp2"></svg></div>
+      <div class="kpi"><div class="l">Revenue won, Nov</div><div class="v">US$122,000</div><svg width="64" height="24" id="sp3"></svg></div>
+      <div class="kpi"><div class="l">Deals won, Nov</div><div class="v">2</div><svg width="64" height="24" id="sp4"></svg></div>
+      <div class="kpi"><div class="l">Late deals</div><div class="v" style="color:#C0234A">3</div><span class="tag late">Needs attention</span></div>
+    </div>
+
+    <div class="grid g-main">
+      <div class="panel">
+        <div class="ph"><h3>Won, last 6 months</h3><div class="legend"><span><i style="background:#06D6A0"></i>Revenue won, US$</span><span><i style="background:#118AB2;border-radius:50%"></i>Deals won</span></div></div>
+        <svg id="combo" width="100%" height="230" viewBox="0 0 720 230"></svg>
+      </div>
+      <div class="panel">
+        <div class="ph"><h3>Follow-ups</h3><span><span class="mono">2</span> overdue, <span class="mono">2</span> this week</span></div>
+        <table>
+          <tr><td><b>Call about renewal terms</b><div style="color:var(--muted)">Priya Shah</div></td><td class="r"><span class="tag late">-3d</span></td><td class="r"><button class="done">Done</button></td></tr>
+          <tr><td><b>Send revised proposal</b><div style="color:var(--muted)">Harbor Health</div></td><td class="r"><span class="tag late">-1d</span></td><td class="r"><button class="done">Done</button></td></tr>
+          <tr><td><b>Demo for finance team</b><div style="color:var(--muted)">Leo Martin</div></td><td class="r"><span class="tag soon">Today</span></td><td class="r"><button class="done">Done</button></td></tr>
+          <tr><td><b>Check in after trial</b><div style="color:var(--muted)">Atlas Foods</div></td><td class="r"><span class="tag soon">26 Nov</span></td><td class="r"><button class="done">Done</button></td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-bottom:14px">
+      <div class="ph"><h3>Sales funnel</h3><span>Value at each stage or further along. Lost left out.</span></div>
+      <div class="flow" id="flow"></div>
+    </div>
+
+    <div class="panel">
+      <div class="ph"><h3>Recent activity</h3><span>Latest 6</span></div>
+      <table>
+        <tr><th>Type</th><th>What happened</th><th>Linked to</th><th class="r">When</th></tr>
+        <tr><td><span class="type" style="background:#DAF7EE;color:#04A57B">STAGE</span></td><td>Moved from Negotiation to Won</td><td>Cobalt Energy, annual licence</td><td class="r mono">Today 10:42</td></tr>
+        <tr><td><span class="type" style="background:#E1F1F7;color:#118AB2">CALL</span></td><td>Agreed to review pricing next week</td><td>Priya Shah</td><td class="r mono">Today 09:15</td></tr>
+        <tr><td><span class="type" style="background:#FDE7DF;color:#B4532F">EMAIL</span></td><td>Sent the demo agenda</td><td>Leo Martin</td><td class="r mono">Yesterday</td></tr>
+        <tr><td><span class="type" style="background:#FFF3D6;color:#B8860B">NOTE</span></td><td>Procurement wants a 3-year term</td><td>Harbor Health, platform rollout</td><td class="r mono">Yesterday</td></tr>
+        <tr><td><span class="type" style="background:#DDE7EA;color:#3D6A78">STAGE</span></td><td>Moved from Proposal to Negotiation</td><td>Harbor Health, platform rollout</td><td class="r mono">23 Nov</td></tr>
+        <tr><td><span class="type" style="background:#E1F1F7;color:#118AB2">CALL</span></td><td>Intro call, sent follow-up deck</td><td>Sam Okafor</td><td class="r mono">23 Nov</td></tr>
+      </table>
+    </div>
+
+    <div class="divider"></div>
+    <div class="section-label">Screen 2 of 2: Pipeline</div>
+    <div class="bar">
+      <h1>Pipeline</h1>
+      <span class="date">Open <b>US$933,500</b></span>
+      <span class="date">Expected <b>US$409,075</b></span>
+      <div class="search">Filter cards <kbd>/</kbd></div>
+      <button class="btn">Add deal</button>
+    </div>
+    <div class="board" id="board"></div>
+  </main>
+</div>
+
+<script>
+/**
+ * Mockup-only rendering from fixed sample data shared by all three mockups.
+ */
+const months = ["Jun", "Jul", "Aug", "Sep", "Oct", "Nov"];
+const revenue = [92000, 128000, 74000, 156000, 141000, 122000];
+const won = [3, 5, 2, 6, 5, 2];
+const fmt = n => "US$" + n.toLocaleString("en-US");
+
+// Tiny trend lines in the headline strip; values are illustrative history.
+function spark(id, data, color) {
+  const max = Math.max(...data), min = Math.min(...data);
+  const pts = data.map((v, i) => `${i * 64 / (data.length - 1)},${22 - (v - min) / (max - min || 1) * 20}`).join(" ");
+  document.getElementById(id).innerHTML = `<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+spark("sp1", [780, 820, 900, 870, 950, 933], "#04A57B");
+spark("sp2", [330, 350, 380, 370, 420, 409], "#04A57B");
+spark("sp3", revenue, "#04A57B");
+spark("sp4", won, "#118AB2");
+
+// Revenue as bars on the left axis, deal count as a line on the right axis.
+(function combo() {
+  const svg = document.getElementById("combo");
+  const x0 = 64, x1 = 676, y0 = 196, top = 12, step = (x1 - x0) / 6;
+  let h = "";
+  [0, 50000, 100000, 150000, 200000].forEach(v => {
+    const y = y0 - v / 200000 * (y0 - top);
+    h += `<line x1="${x0}" x2="${x1}" y1="${y}" y2="${y}" stroke="#EDF2F3"/><text x="${x0 - 8}" y="${y + 4}" text-anchor="end" font-family="JetBrains Mono" font-size="10" fill="#5B7C87">${v ? "US$" + v / 1000 + "k" : "0"}</text>`;
+  });
+  [0, 2, 4, 6, 8].forEach(v => {
+    const y = y0 - v / 8 * (y0 - top);
+    h += `<text x="${x1 + 10}" y="${y + 4}" font-family="JetBrains Mono" font-size="10" fill="#118AB2">${v}</text>`;
+  });
+  const pts = [];
+  months.forEach((m, i) => {
+    const cx = x0 + step * (i + .5);
+    const bh = revenue[i] / 200000 * (y0 - top);
+    h += `<rect x="${cx - 30}" y="${y0 - bh}" width="60" height="${bh}" rx="6" fill="${i === 5 ? "#06D6A0" : "#BFF2E3"}"/>`;
+    h += `<text x="${cx}" y="${y0 - bh - 6}" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#073B4C">${Math.round(revenue[i] / 1000)}k</text>`;
+    h += `<text x="${cx}" y="${y0 + 18}" text-anchor="middle" font-size="12" fill="#5B7C87">${m}</text>`;
+    pts.push([cx, y0 - won[i] / 8 * (y0 - top)]);
+  });
+  h += `<polyline points="${pts.map(p => p.join(",")).join(" ")}" fill="none" stroke="#118AB2" stroke-width="2.5" stroke-linejoin="round"/>`;
+  pts.forEach(([x, y]) => { h += `<circle cx="${x}" cy="${y}" r="4.5" fill="#fff" stroke="#118AB2" stroke-width="2.5"/>`; });
+  svg.innerHTML = h;
+})();
+
+(function flow() {
+  const rows = [["New", 1646500, "#118AB2", "#fff"], ["Qualified", 1464500, "#FFC145", "#073B4C"], ["Proposal", 1236500, "#F78C6B", "#073B4C"], ["Negotiation", 1001500, "#3D6A78", "#fff"], ["Won", 713000, "#06D6A0", "#073B4C"]];
+  document.getElementById("flow").innerHTML = rows.map(([n, v, c, tc], i) =>
+    (i ? `<div class="arrow">&rsaquo;</div>` : "") +
+    `<div class="chip" style="background:${c};color:${tc}"><div class="n">${n}</div><div class="v">${fmt(v)}</div><div class="p">${Math.round(v / rows[0][1] * 100)}% of the top</div></div>`).join("");
+})();
+
+const stages = [
+  ["New", "#118AB2", 10, [["Data warehouse", "Atlas Foods", 48000, "15 Jan"], ["Support plan", "Pine & Co", 18000, "28 Jan"], ["Fleet tracking", "Northwind Logistics", 92000, "10 Feb"], ["Onboarding pack", "Brightline Retail", 24000, "20 Feb"]]],
+  ["Qualified", "#FFC145", 25, [["POS upgrade", "Brightline Retail", 76000, "18 Dec"], ["Analytics seats", "Cobalt Energy", 42000, "12 Nov", true], ["Clinic scheduling", "Harbor Health", 110000, "30 Jan"]]],
+  ["Proposal", "#F78C6B", 50, [["ERP migration", "Summit Manufacturing", 145000, "11 Dec"], ["Annual renewal", "Northwind Logistics", 68000, "20 Nov", true], ["Training days", "Pine & Co", 22000, "8 Jan"]]],
+  ["Negotiation", "#3D6A78", 75, [["Platform rollout", "Harbor Health", 128500, "4 Dec"], ["Warehouse sensors", "Atlas Foods", 96000, "17 Nov", true], ["Fleet renewal", "Cobalt Energy", 64000, "15 Dec"]]],
+  ["Won", "#06D6A0", 100, [["Annual licence", "Cobalt Energy", 64000, "24 Nov"], ["Kiosk rollout", "Brightline Retail", 58000, "12 Nov"]], 23, 713000],
+  ["Lost", "#9FB3B9", 0, [["Lab integration", "Harbor Health", 36000, "3 Nov"]], 6, 214000],
+];
+const openMax = 288500;
+document.getElementById("board").innerHTML = stages.map(([name, color, p, cards, allCount, allTotal], si) => {
+  const open = si < 4;
+  const total = allTotal ?? cards.reduce((s, c) => s + c[2], 0);
+  const count = allCount ?? cards.length;
+  // The meter compares each open column with the largest open column.
+  const meter = open ? `<div class="meter"><i style="width:${total / openMax * 100}%;background:${color}"></i></div>` : "";
+  const figs = open ? `<div class="col-figs"><b>${fmt(total)}</b><span>Exp ${fmt(Math.round(total * p / 100))}</span></div>` : `<div class="col-figs"><b>${fmt(total)}</b></div>`;
+  const body = cards.map(([t, o, v, d, late], ci) =>
+    `<div class="card${si === 0 && ci === 1 ? " dragging" : ""}"><div class="t">${t}</div><div class="v">${fmt(v)}</div><div class="o">${o}</div><div class="d">${late ? `<span class="tag late">Late ${d}</span>` : d}</div></div>` + (si === 1 && ci === 0 ? `<div class="drop-slot"></div>` : "")).join("");
+  const more = allCount ? `<button class="add">Show ${allCount - cards.length} more</button>` : "";
+  return `<div class="col${open ? "" : " closed"}"><div class="col-head"><span class="sw" style="background:${color}"></span>${name}<span class="c">${count}</span></div>${meter}${figs}${body}${more}<button class="add">+ Add deal</button></div>`;
+}).join("");
+</script>
+</body>
+</html>
