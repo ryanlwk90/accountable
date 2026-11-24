@@ -103,12 +103,24 @@ As listed under Constraints in `docs/intent.md`.
 
 Errors: 422 with `{field: message}` for validation, 409 for a blocked delete, 404 for a missing record.
 
+### Chosen design
+
+The project owner chose **Mockup B: Top nav, editorial** (`docs/mockups/b-top-nav-editorial.html`, screenshot `b-top-nav-editorial.png`).
+
+Key reasons:
+- Floating top navigation bar maximizes horizontal width for multi-column layouts, especially the 6-stage pipeline board.
+- Strong editorial hierarchy with an Instrument Serif greeting and bold Expected Revenue spotlight.
+- Integrated combo chart presenting both deal counts and revenue won side by side over the 6-month window.
+- Stepped trapezoid sales funnel with clean stage-by-stage cumulative values.
+- Chronological vertical timeline for recent activities and distinct card-based follow-ups.
+- Soft pastel column background tints matching stage colors to give the pipeline immediate visual clarity.
+
 ### Look
 
-- **Layout**: fixed left sidebar in Midnight with Sea Mist text, the wordmark and the five sections; the active item has a Sea Green pill with Midnight text. Content sits on the `#F0F4F5` page background in white panels with 12px corners, no outline and a soft shadow. Desktop and laptop only (1280px and wider), light mode.
-- **Type**: Instrument Sans for headings and body; Instrument Serif only for the dashboard greeting line; JetBrains Mono for money, percentages, dates and counts.
-- **Colour**: primary buttons Sea Green with Midnight text. Sea Green text uses `#04A57B`, Marigold text `#B8860B`. Cerulean for information and links. Raspberry for late, overdue and destructive actions. Stage colours as in concern 2. No gradients apart from a light fill under the line chart. No borders on one edge of panels and no single-line border across the top of the page.
-- **Tone**: short plain labels ("Add deal", "Mark done", "Overdue"). Money always shows its currency. No exclamation marks.
+- **Layout**: floating top navigation bar with the Accountable mark, pill navigation tabs for the five sections (Dashboard, Organizations, Contacts, Deals, Pipeline), inline search, and primary Add deal button. Content sits on the `#F0F4F5` page background in rounded white panels (up to 20px corners), no outline and soft shadow. Desktop and laptop only (1280px and wider), light mode.
+- **Type**: Instrument Sans for headings and body; Instrument Serif for the editorial greeting, hero statement, and panel titles; JetBrains Mono for money, percentages, dates, metrics, and identifiers.
+- **Colour**: primary buttons Sea Green `#06D6A0` with Midnight text. Sea Green text uses `#04A57B`, Marigold text `#B8860B`. Cerulean `#118AB2` for information, links, and New stage. Coral `#F78C6B` for Proposal stage. Midnight tint `#3D6A78` for Negotiation stage. Raspberry `#EF476F` strictly for late, overdue, and destructive actions. Pipeline columns feature gentle stage tints (New `#E1F1F7`, Qualified `#FFF3D6`, Proposal `#FDE7DF`, Negotiation `#DDE7EA`, Won `#DAF7EE`, Lost `#E6ECEE`). No borders on one edge of panels and no single-line border across the top of the page.
+- **Tone**: short plain labels ("Add deal", "Mark done", "Overdue"). Money always shows its currency (`US$12,500`). No exclamation marks.
 
 ### Testing
 
