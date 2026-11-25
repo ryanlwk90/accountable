@@ -1,6 +1,54 @@
-The project has not yet started. OpenCode V2 permissions are configured in `opencode.json`.
+The MVP is built and its automated tests pass (1,368 tests passed). `docs/intent.md` says what it is, `docs/spec.md` has the requirements and design, `docs/TECH_STACK.md` has the stack, and `docs/plan.md` is the build plan that was followed.
 
 - `docs/intent.md` refined after an interview: delete rules, required fields, stage probabilities, Won/Lost behaviour, late deals, follow-up windows, dashboard range and funnel, activity links, and sample data size.
 - `docs/spec.md` written: requirements and design for the MVP, with the ten design concerns resolved at the top.
 - Three dashboard and pipeline mockups in `docs/mockups/` (A sidebar classic, B top nav editorial, C compact), each with a screenshot. Mockup B (top nav, editorial) chosen for the MVP.
-- `docs/plan.md` written in nine phases with risks and test proof. Ready for the build.
+- `docs/plan.md` written in nine phases with risks and test proof. All nine phases implemented and verified.
+
+## Build progress
+
+- **Phase 1, environment, workspaces and tooling:** done.
+- **Phase 2, database layer, business rules and migrations:** done.
+- **Phase 3, sample data seeder and CLI commands:** done.
+- **Phase 4, backend REST API:** done.
+- **Phase 5, frontend foundations and app shell (Mockup B top nav):** done.
+- **Phase 6, organizations, contacts and deals:** done.
+- **Phase 7, pipeline Kanban board:** done.
+- **Phase 8, dashboard page:** done.
+- **Phase 9, end-to-end testing and verification:** done. All 1,368 tests passing across type check, pytest, Vitest, Playwright e2e, and speed benchmarks.
+
+## Running Accountable
+
+This runs locally on your computer, with no external connections required.
+
+### Requirements
+
+1. **Node.js**, version 24 or later.
+2. **uv**: for Python environment and package management.
+3. **Google Chrome**: the supported browser for Accountable.
+
+### Start the app
+
+```bash
+npm run dev
+```
+
+Starts the backend (FastAPI on port 8765) and frontend (Vite dev server on port 5173). Open:
+`http://localhost:5173`
+
+### Stop the app
+
+Press `Ctrl+C` in the terminal.
+
+### Reset or empty data
+
+- `npm run seed`: replaces database with sample data.
+- `npm run empty`: clears database to start fresh.
+
+### Running tests
+
+```bash
+npm test
+```
+
+Runs TypeScript type checking, backend pytest tests, frontend Vitest tests, Playwright browser tests, and speed tests.
