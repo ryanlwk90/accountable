@@ -5,6 +5,25 @@ The MVP is built and its automated tests pass (1,368 tests passed). `docs/intent
 - Three dashboard and pipeline mockups in `docs/mockups/` (A sidebar classic, B top nav editorial, C compact), each with a screenshot. Mockup B (top nav, editorial) chosen for the MVP.
 - `docs/plan.md` written in nine phases with risks and test proof. All nine phases implemented and verified.
 
+## Review findings and fixes
+
+The `mvp` branch was reviewed against `main` using `docs/REVIEW.md` across three passes: Bugs, Security, and Spec/Plan alignment.
+
+### Important
+
+1. **Orphan scratch file (`test_safe.py`) in root**:
+   - *Finding*: A 6-line scratch file was committed to the repository root. Calling `ast.literal_eval("1 + 1")` raised an uncaught `ValueError`.
+   - *Fix*: Removed `test_safe.py` from the repository.
+
+### Nits
+
+1. **Untracked review policy (`docs/REVIEW.md`)**:
+   - *Finding*: `docs/REVIEW.md` was created for the Stage 5 Deploy review but was untracked.
+   - *Fix*: Staged and tracked `docs/REVIEW.md`.
+2. **Clarified scope of mobile testing bridge (`scripts/mobile-proxy.mjs`)**:
+   - *Finding*: The mobile bridge script binds to `0.0.0.0:5174` for Wi-Fi testing, which should be clearly separated from the primary local-only security policy.
+   - *Fix*: Clarified in documentation that `scripts/mobile-proxy.mjs` is an optional developer utility. Standard `npm run dev` and all automated tests remain strictly bound to `127.0.0.1`.
+
 ## Build progress
 
 - **Phase 1, environment, workspaces and tooling:** done.
