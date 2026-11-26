@@ -5,6 +5,10 @@ The MVP is built and its automated tests pass (1,368 tests passed). `docs/spec.m
 - Three dashboard and pipeline mockups in `docs/mockups/` (A sidebar classic, B top nav editorial, C compact), each with a screenshot. Mockup B (top nav, editorial) chosen for the MVP.
 - `docs/plan.md` written in nine phases with risks and test proof. All nine phases implemented and verified.
 
+## Coding standards
+
+`docs/STANDARDS.md` holds the project owner's coding standards. `AGENTS.md` points to it, and `docs/REVIEW.md` checks every change against it.
+
 ## Review findings and fixes
 
 The `mvp` branch was reviewed against `main` using `docs/REVIEW.md` across three passes: Bugs, Security, and Spec/Plan alignment.
