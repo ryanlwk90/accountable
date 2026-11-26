@@ -9,6 +9,10 @@ The MVP is built and its automated tests pass (1,368 tests passed). `docs/spec.m
 
 `docs/STANDARDS.md` holds the project owner's coding standards. `AGENTS.md` points to it, and `docs/REVIEW.md` checks every change against it.
 
+## Code checks
+
+`npm run check` runs Prettier, ESLint (JavaScript, TypeScript, React Hooks, and accessibility rules), ruff format, ruff check, a cyclomatic complexity limit of 15 per function, tsc, ty, and gitleaks, then everything `npm test` runs, failing if any check fails. `npm run check:quick` runs all checks excluding the end-to-end and speed tests, and `npm run format` fixes formatting. Both backend and frontend enforce unit test coverage of at least 80%.
+
 ## Review findings and fixes
 
 The `mvp` branch was reviewed against `main` using `docs/REVIEW.md` across three passes: Bugs, Security, and Spec/Plan alignment.

@@ -58,7 +58,7 @@ server.on("clientError", (_err, socket) => {
 });
 
 // Handle WebSocket upgrades (Vite HMR)
-server.on("upgrade", (req, socket, head) => {
+server.on("upgrade", (req, socket) => {
   socket.on("error", () => {
     // Client disconnected from websocket
   });
@@ -81,8 +81,10 @@ server.on("upgrade", (req, socket, head) => {
 
     socket.write(
       `HTTP/${proxyRes.httpVersion} ${proxyRes.statusCode} ${proxyRes.statusMessage}\r\n` +
-      Object.entries(proxyRes.headers).map(([k, v]) => `${k}: ${v}`).join("\r\n") +
-      "\r\n\r\n"
+        Object.entries(proxyRes.headers)
+          .map(([k, v]) => `${k}: ${v}`)
+          .join("\r\n") +
+        "\r\n\r\n",
     );
 
     if (proxyHead && proxyHead.length) {
