@@ -1,4 +1,4 @@
-The MVP is built and its automated tests pass (1,368 tests passed). `docs/intent.md` says what it is, `docs/spec.md` has the requirements and design, `docs/TECH_STACK.md` has the stack, and `docs/plan.md` is the build plan that was followed.
+The MVP is built and its automated tests pass (1,368 tests passed). `docs/spec.md` describes the whole product as it stands today, and `docs/TECH_STACK.md` has the stack. The MVP intent and plan have been archived in `docs/changes/mvp/`.
 
 - `docs/intent.md` refined after an interview: delete rules, required fields, stage probabilities, Won/Lost behaviour, late deals, follow-up windows, dashboard range and funnel, activity links, and sample data size.
 - `docs/spec.md` written: requirements and design for the MVP, with the ten design concerns resolved at the top.
