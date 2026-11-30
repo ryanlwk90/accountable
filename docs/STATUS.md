@@ -13,6 +13,13 @@ The MVP is built and its automated tests pass (1,368 tests passed). `docs/spec.m
 
 `npm run check` runs Prettier, ESLint (JavaScript, TypeScript, React Hooks, and accessibility rules), ruff format, ruff check, a cyclomatic complexity limit of 15 per function, tsc, ty, and gitleaks, then everything `npm test` runs, failing if any check fails. `npm run check:quick` runs all checks excluding the end-to-end and speed tests, and `npm run format` fixes formatting. Both backend and frontend enforce unit test coverage of at least 80%.
 
+## Hooks
+
+- **Git pre-commit (`lefthook.yml`)**: formats staged files with Prettier and Ruff (re-staging fixes), then runs ESLint, Ruff check, `tsc`, `ty check`, and `gitleaks protect --staged`, skipping tests so commits stay quick.
+- **Claude Code hooks (`.claude/settings.json`)**:
+  - `Stop` (`.claude/hooks/check-quick-on-stop.mjs`): runs `npm run check:quick` at the end of a turn and sends any failure back to the agent once (`stop_hook_active` prevents looping).
+  - `PreToolUse` (`.claude/hooks/block-env-edits.mjs`): denies `Edit`, `Write`, and modifying `Bash` calls targeting `.env`.
+
 ## Review findings and fixes
 
 The `mvp` branch was reviewed against `main` using `docs/REVIEW.md` across three passes: Bugs, Security, and Spec/Plan alignment.

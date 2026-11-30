@@ -1,0 +1,31 @@
+pre-commit:
+  jobs:
+    - name: format
+      group:
+        parallel: true
+        jobs:
+          - name: prettier
+            run: node node_modules/prettier/bin/prettier.cjs --write --ignore-unknown {staged_files}
+            stage_fixed: true
+          - name: ruff
+            glob: "*.py"
+            run: uv run --no-sync ruff check --select I --fix --quiet {staged_files} && uv run --no-sync ruff format {staged_files}
+            stage_fixed: true
+    - name: checks
+      group:
+        parallel: true
+        jobs:
+          - name: eslint
+            glob: "*.{js,mjs,cjs,ts,tsx}"
+            run: node node_modules/eslint/bin/eslint.js --max-warnings=0 .
+          - name: ruff
+            glob: "*.py"
+            run: uv run --no-sync ruff check
+          - name: frontend-types
+            glob: "*.{ts,tsx,json}"
+            run: node frontend/node_modules/typescript/bin/tsc --noEmit -p frontend
+          - name: backend-types
+            glob: "*.py"
+            run: uv run --no-sync ty check
+          - name: gitleaks
+            run: gitleaks protect --staged --redact --no-banner
