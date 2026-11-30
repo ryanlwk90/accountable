@@ -18,6 +18,10 @@ if (!fromData.startsWith("..") && !path.isAbsolute(fromData)) {
   throw new Error(`Refusing to run against ${database}: that's where real data lives.`);
 }
 
+const reportName = process.env.ACCOUNTABLE_E2E_REPORT
+  ? path.basename(process.env.ACCOUNTABLE_E2E_REPORT, ".json")
+  : "default";
+
 export default defineConfig({
   testDir: "e2e",
   testMatch: "*.spec.ts",
@@ -26,7 +30,11 @@ export default defineConfig({
   forbidOnly: true,
   retries: 0,
   timeout: 30_000,
-  reporter: [["list"], ["json", { outputFile: process.env.ACCOUNTABLE_E2E_REPORT }]],
+  reporter: [
+    ["list"],
+    ["json", { outputFile: process.env.ACCOUNTABLE_E2E_REPORT }],
+    ["html", { open: "never", outputFolder: path.join(root, "playwright-report", reportName) }],
+  ],
   outputDir: path.join(path.dirname(database), "playwright-results"),
   projects: [
     { name: "main", testIgnore: "stress.spec.ts" },
