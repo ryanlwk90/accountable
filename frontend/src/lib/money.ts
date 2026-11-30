@@ -1,5 +1,7 @@
+const usd = new Intl.NumberFormat("en-US");
+
 export function money(value: number): string {
-  return `$${value.toLocaleString("en-US")}`;
+  return `$${usd.format(value)}`;
 }
 
 /** Shortened with the currency, for chart axes: $40k, $1.2M. */
