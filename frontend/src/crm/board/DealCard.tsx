@@ -21,27 +21,43 @@ function Line({ text, muted }: { text: string; muted?: boolean }) {
   );
 }
 
-function CardContent({ deal, late }: { deal: Deal; late: boolean }) {
+function sameDealDisplay(a: Deal, b: Deal) {
   return (
-    <>
-      <div className="num flex items-center justify-between text-[19px] leading-[26px] font-medium tracking-[-0.02em]">
-        <span>{money(deal.value)}</span>
-        {late && (
-          <span className="flex font-sans">
-            <Chip tone="alert">Late</Chip>
-          </span>
-        )}
-      </div>
-      <Line text={deal.name} />
-      <Line text={deal.organization_name ?? "None"} muted />
-      <Line text={deal.main_contact_name ?? "None"} muted />
-      <div className="num mt-1.5 flex justify-between text-[12px] leading-[18px] text-muted">
-        <span>{deal.probability}%</span>
-        <span>{formatDate(deal.close_date)}</span>
-      </div>
-    </>
+    a.id === b.id &&
+    a.value === b.value &&
+    a.name === b.name &&
+    a.organization_name === b.organization_name &&
+    a.main_contact_name === b.main_contact_name &&
+    a.probability === b.probability &&
+    a.close_date === b.close_date &&
+    a.stage === b.stage
   );
 }
+
+const CardContent = memo(
+  function CardContent({ deal, late }: { deal: Deal; late: boolean }) {
+    return (
+      <>
+        <div className="num flex items-center justify-between text-[19px] leading-[26px] font-medium tracking-[-0.02em]">
+          <span>{money(deal.value)}</span>
+          {late && (
+            <span className="flex font-sans">
+              <Chip tone="alert">Late</Chip>
+            </span>
+          )}
+        </div>
+        <Line text={deal.name} />
+        <Line text={deal.organization_name ?? "None"} muted />
+        <Line text={deal.main_contact_name ?? "None"} muted />
+        <div className="num mt-1.5 flex justify-between text-[12px] leading-[18px] text-muted">
+          <span>{deal.probability}%</span>
+          <span>{formatDate(deal.close_date)}</span>
+        </div>
+      </>
+    );
+  },
+  (a, b) => a.late === b.late && sameDealDisplay(a.deal, b.deal),
+);
 
 /** How a press or a key on a card picks it up. The board hands every card the same pair. */
 export type PickUpListeners = {
@@ -69,14 +85,7 @@ function sameCard(a: CardProps, b: CardProps) {
     a.dragging === b.dragging &&
     a.landed === b.landed &&
     a.offset === b.offset &&
-    a.deal.id === b.deal.id &&
-    a.deal.value === b.deal.value &&
-    a.deal.name === b.deal.name &&
-    a.deal.organization_name === b.deal.organization_name &&
-    a.deal.main_contact_name === b.deal.main_contact_name &&
-    a.deal.probability === b.deal.probability &&
-    a.deal.close_date === b.deal.close_date &&
-    a.deal.stage === b.deal.stage
+    sameDealDisplay(a.deal, b.deal)
   );
 }
 
