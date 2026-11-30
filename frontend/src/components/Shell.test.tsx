@@ -1,9 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { queryDefaults } from "../App";
+import { THEME_KEY } from "../lib/theme";
 import { user } from "../test-utils";
 import { Shell } from "./Shell";
 
@@ -15,6 +16,8 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+  localStorage.clear();
+  delete document.documentElement.dataset.theme;
 });
 
 /** The shell around a page per section, opened at one address. */
@@ -87,5 +90,40 @@ describe("the top bar", () => {
 
     expect(screen.getByRole("main").textContent).toBe("The pipeline page");
     expect(currentSections()).toEqual(["Pipeline"]);
+  });
+
+  it.each(["/", "/organizations", "/contacts", "/deals", "/pipeline"])(
+    "renders the theme toggle button in the top bar on %s",
+    (path) => {
+      openAt(path);
+      const toggle = within(screen.getByRole("banner")).getByRole("button", { name: "Switch to dark mode" });
+      expect(toggle.getAttribute("aria-pressed")).toBe("false");
+    },
+  );
+
+  it("toggles between light and dark mode and remembers the choice across a fresh render", async () => {
+    openAt("/");
+    const toDark = screen.getByRole("button", { name: "Switch to dark mode" });
+    expect(toDark.getAttribute("aria-pressed")).toBe("false");
+    expect(document.documentElement.dataset.theme).toBe("light");
+
+    await user().click(toDark);
+
+    const toLight = screen.getByRole("button", { name: "Switch to light mode" });
+    expect(toLight.getAttribute("aria-pressed")).toBe("true");
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(localStorage.getItem(THEME_KEY)).toBe("dark");
+
+    cleanup();
+    openAt("/deals");
+
+    const restored = screen.getByRole("button", { name: "Switch to light mode" });
+    expect(restored.getAttribute("aria-pressed")).toBe("true");
+    expect(document.documentElement.dataset.theme).toBe("dark");
+
+    await user().click(restored);
+    expect(screen.getByRole("button", { name: "Switch to dark mode" }).getAttribute("aria-pressed")).toBe("false");
+    expect(document.documentElement.dataset.theme).toBe("light");
+    expect(localStorage.getItem(THEME_KEY)).toBe("light");
   });
 });

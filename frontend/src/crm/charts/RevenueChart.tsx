@@ -47,7 +47,7 @@ type DotProps = { cx?: number; cy?: number; payload?: Row };
 
 function EndDot({ cx, cy, payload }: DotProps) {
   if (!payload?.current || cx === undefined || cy === undefined) return null;
-  return <circle cx={cx} cy={cy} r={5} fill="var(--color-ink)" stroke="#fff" strokeWidth={2} />;
+  return <circle cx={cx} cy={cy} r={5} fill="var(--color-ink)" stroke="var(--color-panel)" strokeWidth={2} />;
 }
 
 export function RevenueChart({ months }: { months: Dashboard["months"] }) {
@@ -122,7 +122,7 @@ export function RevenueChart({ months }: { months: Dashboard["months"] }) {
             <Area
               type="linear"
               dataKey="fill"
-              fill="var(--color-sea-green)"
+              fill="var(--color-revenue-fill)"
               fillOpacity={1}
               stroke="none"
               baseValue={edges.bottom}

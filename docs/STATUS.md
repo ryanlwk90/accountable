@@ -58,6 +58,7 @@ The `mvp` branch was reviewed against `main` using `docs/REVIEW.md` across three
 - **Phase 7, pipeline Kanban board:** done.
 - **Phase 8, dashboard page:** done.
 - **Phase 9, end-to-end testing and verification:** done. All 1,368 tests passing across type check, pytest, Vitest, Playwright e2e, and speed benchmarks.
+- **Dark mode (`docs/changes/dark-mode/`):** done. Added top-bar light/dark toggle beside today's date, pre-paint `localStorage` persistence (`accountable-theme`), centralized light/dark CSS tokens in `frontend/src/styles.css` across all sections, charts, dialogs, pickers, and toasts, unit + Playwright e2e tests, and verification screenshots (`dashboard-light.png`, `dashboard-dark.png`, `pipeline-light.png`, `pipeline-dark.png`).
 
 ## Running Accountable
 

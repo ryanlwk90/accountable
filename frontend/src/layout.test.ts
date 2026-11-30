@@ -45,3 +45,11 @@ describe("files that read data", () => {
     }
   });
 });
+
+describe("theme tokens", () => {
+  it("keeps all mode colors in styles.css with no scattered Tailwind dark: classes", () => {
+    for (const file of code(".")) {
+      expect(readFileSync(file, "utf8"), file).not.toMatch(/(?:^|[\s"'`])dark:/);
+    }
+  });
+});
