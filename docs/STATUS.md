@@ -20,6 +20,10 @@ The MVP is built and its automated tests pass (1,368 tests passed). `docs/spec.m
   - `Stop` (`.claude/hooks/check-quick-on-stop.mjs`): runs `npm run check:quick` at the end of a turn and sends any failure back to the agent once (`stop_hook_active` prevents looping).
   - `PreToolUse` (`.claude/hooks/block-env-edits.mjs`): denies `Edit`, `Write`, and modifying `Bash` calls targeting `.env`.
 
+## CI
+
+- **GitHub Actions (`.github/workflows/ci.yml`)**: runs on every push to any branch with a `check` job that installs `gitleaks` (`v8.30.1`) and scans git history and files first, installs Node 26 and the latest `uv` (`astral-sh/setup-uv@v10.4.0`), installs dependencies, runs `npm run check` with the runner's preinstalled Chrome, and uploads `playwright-report` on failure.
+
 ## Review findings and fixes
 
 The `mvp` branch was reviewed against `main` using `docs/REVIEW.md` across three passes: Bugs, Security, and Spec/Plan alignment.
