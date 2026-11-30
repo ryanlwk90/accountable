@@ -35,7 +35,7 @@ Accountable is a business management system: a sales CRM that will grow into a f
 
 - Sign-in, user accounts, several people sharing the same data, or a record of who did what
 - Reaching Accountable from anywhere but the computer it runs on
-- A dark mode or a layout for phones
+- A layout for phones
 - AI features
 - Email, calendar or phone integrations
 - Currencies other than US dollars
@@ -65,9 +65,9 @@ Accountable is a business management system: a sales CRM that will grow into a f
 
 ## App shell
 
-- **N1.** A top bar on every screen links to the five sections: Dashboard, Organizations, Contacts, Deals and Pipeline. The app opens on the Dashboard.
+- **N1.** A top bar on every screen links to the five sections: Dashboard, Organizations, Contacts, Deals and Pipeline, and includes a light/dark mode icon toggle beside today's date. The app opens on the Dashboard.
 - **N2.** Every section and record has its own address, so refresh, back and forward all work.
-- **N3.** The app is designed for light mode at 1280px wide and up. There's no phone layout.
+- **N3.** The app opens in light mode by default, supports switching to dark mode from any screen (including charts, dialogs and messages), and remembers the choice in browser `localStorage` across reloads without following the device's dark mode setting. It's designed for 1280px wide and up; there's no phone layout.
 - **N4.** Opening a record that no longer exists shows "This deal no longer exists" (or the matching word) with a link back to its section. So does an address that couldn't be a record, such as `/deals/abc`. An unknown address shows "This page no longer exists" with a link to the Dashboard, and keeps the top bar.
 - **N5.** If the backend can't be reached, the app says so and says to check that Accountable is still running. It never shows a blank screen.
 - **N6.** If a screen's data can't be read for any other reason, the screen says so and offers Try again. What's already showing stays, and a failed read never shows figures or an empty list as if they were real.
@@ -179,7 +179,7 @@ Accountable is a business management system: a sales CRM that will grow into a f
 - **P3.** The board shows the total value and expected revenue of open deals. Each open column shows its deal count, total value and expected revenue. Won and Lost show their count and total value.
 - **P4.** All figures change the moment a card lands, before the server replies. If the save fails, the card returns to where it was and a message says so.
 - **P5.** A card shows the deal's name, organization, main contact, value, probability and close date. Clicking it opens the deal.
-- **P6.** A late card stands out through a Late chip and a pale Raspberry tint across the whole card.
+- **P6.** A late card stands out through a Late chip and a soft Raspberry tint across the whole card (pale in light mode, deep in dark mode).
 - **P7.** Each column has an Add deal button that opens the form at that stage.
 - **P8.** After a drop on Won or Lost, a message says what else changed, such as "Marked as Won. Close date set to today. Sam Carter is now a customer."
 - **P9.** Cards can also be moved with the keyboard. Space picks up, arrow keys move, Space drops, Enter opens the deal.
@@ -365,33 +365,35 @@ All routes under `/api` respond with JSON.
 
 ## Visual design
 
-The brand skill is the source for visual design.
+The brand skill (`docs/BRAND.md`) is the source for visual design. All colors are defined as CSS theme tokens in `frontend/src/styles.css` and apply across every section, chart, dialog and message. Text in both modes meets WCAG AA contrast (at least 4.5:1 for normal text and 3:1 for large text and UI components).
 
 ### Color tokens
 
-| Token | Value | Use |
-|---|---|---|
-| Page | `#F0F4F5` | Page background, row hover |
-| Panel | `#FFFFFF` | Panels and cards |
-| Ink | `#073B4C` Midnight | Body text and headings |
-| Muted ink | `#4A6B76` | Secondary text |
-| Primary | `#06D6A0` Sea Green, Midnight text | Main buttons, current section pill |
-| Sea Green text | `#047A5B` | Darkened for text on light backgrounds |
-| Marigold text | `#866522` | Darkened for text on light backgrounds |
-| Information | `#118AB2` Cerulean, white text | Focus rings, stage-change entries, New stage |
-| Alert | `#EF476F` Raspberry, white text | Delete buttons, Late chips, overdue items |
-| Late tint | `#FDECF1` | Late card background tint |
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| Page | `#F0F4F5` | `#04232E` | Page background, row hover, recessed inputs |
+| Panel | `#FFFFFF` | `#093342` | Panels, cards and dialogs (softer dark surface than `#000000`) |
+| Ink | `#073B4C` Midnight | `#CDD8DB` Sea Mist | Body text and headings |
+| Muted ink | `#4A6B76` | `#8FB0BA` | Secondary text |
+| Primary | `#06D6A0` Sea Green, Midnight `#073B4C` text | `#06D6A0` Sea Green, Midnight `#073B4C` text | Main buttons, current section pill |
+| Sea Green text | `#047A5B` | `#06D6A0` | Sea Green text on page/panel backgrounds |
+| Marigold text | `#866522` | `#FFC145` | Marigold text on page/panel backgrounds |
+| Information | `#118AB2` Cerulean (`#107FA4` on small chips), white text | `#118AB2` Cerulean (`#107FA4` on small chips), white text; `#56C2E6` for text on dark surfaces | Focus rings, stage-change entries, New/Negotiation stage |
+| Alert | `#EF476F` Raspberry (`#D23E62` on small chips), white text | `#EF476F` Raspberry (`#D23E62` on small chips), white text; `#FF7A99` for text on dark surfaces | Delete buttons, Late chips, overdue items, field errors |
+| Late tint | `#FDECF1` | `#321523` | Late card background tint |
+| Grid | `#E4ECEE` | `#154657` | Chart grid lines |
+| Soft bar | `#839DA5` | `#6D8E99` | Current-month ("so far") bar on Deals Won chart |
 
 ### Stage colors
 
 | Stage | Fill | Text |
 |---|---|---|
-| New | Sea Green `#06D6A0` / Cerulean `#118AB2` | White / Midnight |
-| Qualified | Marigold `#FFC145` | Midnight |
-| Proposal | Coral `#F78C6B` | Midnight |
+| New | Sea Green `#06D6A0` / Cerulean `#118AB2` | Midnight `#073B4C` / White |
+| Qualified | Marigold `#FFC145` | Midnight `#073B4C` |
+| Proposal | Coral `#F78C6B` | Midnight `#073B4C` |
 | Negotiation | Cerulean `#118AB2` / Midnight tint `#3D6A78` | White |
-| Won | Midnight `#073B4C` / Sea Green `#06D6A0` | Sea Mist / Midnight |
-| Lost | Raspberry `#EF476F` / Muted grey `#9FB3B9` | White / Midnight |
+| Won | Midnight `#073B4C` (light) / Sea Mist `#CDD8DB` (dark) | Sea Mist `#CDD8DB` (light) / Midnight `#073B4C` (dark) |
+| Lost | Raspberry `#EF476F` / Muted grey `#9FB3B9` | White / Midnight `#073B4C` |
 
 ### Typography
 
