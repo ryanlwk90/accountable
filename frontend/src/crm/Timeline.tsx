@@ -1,5 +1,5 @@
 import { Pencil, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { memo, useCallback, useMemo, useState } from "react";
 import { Link } from "react-router";
 
 import { Chip } from "../components/Chip";
@@ -34,8 +34,15 @@ export function aboutPath(about: About) {
   return about.kind === "deal" ? `/deals/${about.id}` : `/contacts/${about.id}`;
 }
 
-function FollowUp({ entry, today }: { entry: TimelineEntry; today: string }) {
-  const tick = useTickFollowUp();
+function FollowUp({
+  entry,
+  today,
+  onTick,
+}: {
+  entry: TimelineEntry;
+  today: string;
+  onTick: (id: number, done: boolean) => void;
+}) {
   if (!entry.follow_up_date) return null;
   const overdue = !entry.follow_up_done && entry.follow_up_date < today;
   return (
@@ -45,7 +52,7 @@ function FollowUp({ entry, today }: { entry: TimelineEntry; today: string }) {
         className="tick"
         checked={entry.follow_up_done}
         aria-label={`Mark ${entry.description} ${entry.follow_up_done ? "not done" : "done"}`}
-        onChange={(event) => tick.mutate({ id: entry.id, done: event.target.checked })}
+        onChange={(event) => onTick(entry.id, event.target.checked)}
       />
       <span>Follow up</span>
       <span className="num text-muted">{formatDate(entry.follow_up_date)}</span>
@@ -55,9 +62,15 @@ function FollowUp({ entry, today }: { entry: TimelineEntry; today: string }) {
   );
 }
 
-type EntryProps = { entry: TimelineEntry; today: string; onEdit: () => void; onDelete: () => void };
+type EntryProps = {
+  entry: TimelineEntry;
+  today: string;
+  onEdit: (entry: TimelineEntry) => void;
+  onDelete: (entry: TimelineEntry) => void;
+  onTick: (id: number, done: boolean) => void;
+};
 
-function Entry({ entry, today, onEdit, onDelete }: EntryProps) {
+const Entry = memo(function Entry({ entry, today, onEdit, onDelete, onTick }: EntryProps) {
   const style = TYPE_STYLES[entry.type ?? "stage"];
   return (
     <li className="flex gap-3 py-2.5" data-testid="timeline-entry">
@@ -71,21 +84,31 @@ function Entry({ entry, today, onEdit, onDelete }: EntryProps) {
             {entry.about.name}
           </Link>
         </p>
-        <FollowUp entry={entry} today={today} />
+        {entry.follow_up_date && <FollowUp entry={entry} today={today} onTick={onTick} />}
       </div>
       {entry.kind === "activity" && (
         <div className="flex-none whitespace-nowrap">
-          <button type="button" className="icon-btn" aria-label={`Edit ${entry.description}`} onClick={onEdit}>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label={`Edit ${entry.description}`}
+            onClick={() => onEdit(entry)}
+          >
             <Pencil size={16} aria-hidden="true" />
           </button>
-          <button type="button" className="icon-btn" aria-label={`Delete ${entry.description}`} onClick={onDelete}>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label={`Delete ${entry.description}`}
+            onClick={() => onDelete(entry)}
+          >
             <Trash2 size={16} aria-hidden="true" />
           </button>
         </div>
       )}
     </li>
   );
-}
+});
 
 type Props = {
   kind: RecordKind;
@@ -97,14 +120,22 @@ type Props = {
 
 export function Timeline({ kind, id, logTo, empty }: Props) {
   const timeline = useTimeline(kind, id);
+  const tick = useTickFollowUp();
   const today = useToday();
   const [logging, setLogging] = useState(false);
   const [editing, setEditing] = useState<TimelineEntry | null>(null);
   const [deleting, setDeleting] = useState<TimelineEntry | null>(null);
 
   // A page can repeat an entry for a moment if the list shifted before it was read.
-  const all = timeline.data?.pages.flatMap((page) => page.entries) ?? [];
-  const entries = [...new Map(all.map((entry) => [`${entry.kind}-${entry.id}`, entry])).values()];
+  const entries = useMemo(() => {
+    const all = timeline.data?.pages.flatMap((page) => page.entries) ?? [];
+    return [...new Map(all.map((entry) => [`${entry.kind}-${entry.id}`, entry])).values()];
+  }, [timeline.data?.pages]);
+
+  const handleEdit = useCallback((entry: TimelineEntry) => setEditing(entry), []);
+  const handleDelete = useCallback((entry: TimelineEntry) => setDeleting(entry), []);
+  const mutateTick = tick.mutate;
+  const handleTick = useCallback((entryId: number, done: boolean) => mutateTick({ id: entryId, done }), [mutateTick]);
 
   return (
     <section aria-label="Timeline" className="panel px-[18px] py-4">
@@ -130,8 +161,9 @@ export function Timeline({ kind, id, logTo, empty }: Props) {
             key={`${entry.kind}-${entry.id}`}
             entry={entry}
             today={today}
-            onEdit={() => setEditing(entry)}
-            onDelete={() => setDeleting(entry)}
+            onEdit={handleEdit}
+            onDelete={handleDelete}
+            onTick={handleTick}
           />
         ))}
       </ul>

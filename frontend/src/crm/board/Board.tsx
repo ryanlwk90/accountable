@@ -29,9 +29,9 @@ const NO_DEAL = "no-deal";
 const KEYBOARD_CODES = { start: ["Space"], cancel: ["Escape"], end: ["Space"] };
 
 /**
- * The column under the card, going by left and right only. A column's droppable
- * is as tall as all its cards, so distances that include height would favor
- * short columns over the long one the card is actually above.
+- The column under the card, going by left and right only. A column's droppable
+- is as tall as all its cards, so distances that include height would favor
+- short columns over the long one the card is actually above.
  */
 const columnUnderCard: CollisionDetection = ({ collisionRect, droppableRects, droppableContainers }) => {
   const middle = collisionRect.left + collisionRect.width / 2;
@@ -53,21 +53,23 @@ const columnUnderCard: CollisionDetection = ({ collisionRect, droppableRects, dr
 const AUTO_SCROLL = { threshold: { x: 0, y: 0.2 }, acceleration: 14 };
 
 type Slot = { id: number; top: number; height: number };
+type MeasuredColumn = { top: number; slots: Slot[] };
 type Drop = { stage: Stage; beforeId: number | null; place: number };
 type Point = { x: number; y: number };
 
 /**
- * Measures once per column per drag, so moving the pointer never touches layout.
- * Offsets ignore transforms, so cards that have slid aside still measure where
- * they really are.
+- Measures once per column per drag, so moving the pointer never touches layout.
+- Offsets ignore transforms, so cards that have slid aside still measure where
+- they really are.
  */
-function measureColumn(list: HTMLDivElement, skipId: number): Slot[] {
+function measureColumn(list: HTMLDivElement, skipId: number): MeasuredColumn {
+  const top = list.getBoundingClientRect().top;
   const slots: Slot[] = [];
   for (const card of list.querySelectorAll<HTMLElement>("[data-deal-id]")) {
     const id = Number(card.dataset.dealId);
     if (id !== skipId) slots.push({ id, top: card.offsetTop, height: card.offsetHeight });
   }
-  return slots;
+  return { top, slots };
 }
 
 /** A height in the column that drops a card at this place, well clear of any tie. */
@@ -91,19 +93,24 @@ function dropPoint(slots: Slot[], y: number): { beforeId: number | null; place: 
   return { beforeId: slots[low]?.id ?? null, place: low };
 }
 
-/** A column's slots, measured the first time a drag needs them. */
-function slotsIn(measured: Map<Stage, Slot[]>, stage: Stage, list: HTMLDivElement, skipId: number): Slot[] {
-  let slots = measured.get(stage);
-  if (!slots) {
-    slots = measureColumn(list, skipId);
-    measured.set(stage, slots);
+/** A column's slots and top offset, measured the first time a drag needs them. */
+function columnMetrics(
+  measured: Map<Stage, MeasuredColumn>,
+  stage: Stage,
+  list: HTMLDivElement,
+  skipId: number,
+): MeasuredColumn {
+  let metrics = measured.get(stage);
+  if (!metrics) {
+    metrics = measureColumn(list, skipId);
+    measured.set(stage, metrics);
   }
-  return slots;
+  return metrics;
 }
 
 /** How far down a column's cards the middle of a rect is, counting any that are scrolled out of view. */
-function heightInList(list: HTMLDivElement, rect: { top: number; height: number }): number {
-  return rect.top + rect.height / 2 - list.getBoundingClientRect().top + list.scrollTop;
+function heightInList(list: HTMLDivElement, listTop: number, rect: { top: number; height: number }): number {
+  return rect.top + rect.height / 2 - listTop + list.scrollTop;
 }
 
 function stageOf(columns: Record<Stage, Deal[]>, dealId: number): Stage | undefined {
@@ -206,14 +213,14 @@ type Props = {
 export function Board({ deals, today, onMove, onAdd }: Props) {
   const columns = useMemo(() => toColumns(deals), [deals]);
   const [draggingId, setDraggingId] = useState<number | null>(null);
-  const [landedId, setLandedId] = useState<number | null>(null);
+  const [landing, setLanding] = useState<{ id: number; deals: Deal[] } | null>(null);
   const [drop, setDrop] = useState<Drop | null>(null);
   const [step, setStep] = useState(0);
 
   const dropRef = useRef<Drop | null>(null);
   const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lists = useRef(new Map<Stage, HTMLDivElement>());
-  const slots = useRef(new Map<Stage, Slot[]>());
+  const slots = useRef(new Map<Stage, MeasuredColumn>());
 
   const listRef = useCallback((stage: Stage, element: HTMLDivElement | null) => {
     if (element) lists.current.set(stage, element);
@@ -228,22 +235,22 @@ export function Board({ deals, today, onMove, onAdd }: Props) {
 
   /** One place up or down in the column the card is over. */
   const stepWithinColumn = useCallback((dealId: number, card: ClientRect, { x, y }: Point, direction: 1 | -1) => {
-    const drop = dropRef.current;
-    const stage = drop?.stage ?? stageOf(columnsRef.current, dealId);
+    const currentDrop = dropRef.current;
+    const stage = currentDrop?.stage ?? stageOf(columnsRef.current, dealId);
     const list = stage ? lists.current.get(stage) : undefined;
     if (!stage || !list) return undefined;
 
-    const measured = slotsIn(slots.current, stage, list, dealId);
-    const beforeId = drop ? drop.beforeId : idAfter(columnsRef.current[stage], dealId);
+    const { top, slots: measured } = columnMetrics(slots.current, stage, list, dealId);
+    const beforeId = currentDrop ? currentDrop.beforeId : idAfter(columnsRef.current[stage], dealId);
     const place = beforeId === null ? measured.length : measured.findIndex((slot) => slot.id === beforeId);
     const target = Math.max(0, Math.min(measured.length, place + direction));
-    return { x, y: y + heightOfPlace(measured, target) - heightInList(list, card) };
+    return { x, y: y + heightOfPlace(measured, target) - heightInList(list, top, card) };
   }, []);
 
   /**
-   * Up and down step between the places in a column, rather than by a fixed
-   * distance, so one press always moves one place, however long the column is.
-   * Left and right step one column across, staying at the same height.
+- Up and down step between the places in a column, rather than by a fixed
+- distance, so one press always moves one place, however long the column is.
+- Left and right step one column across, staying at the same height.
    */
   const stepByPlace = useCallback<KeyboardCoordinateGetter>(
     (event, { active, currentCoordinates, context: { collisionRect } }) => {
@@ -293,6 +300,7 @@ export function Board({ deals, today, onMove, onAdd }: Props) {
 
   function handleDragStart({ active }: DragStartEvent) {
     settle();
+    setLanding(null);
     setDraggingId(active.id as number);
     slots.current.clear();
   }
@@ -301,10 +309,11 @@ export function Board({ deals, today, onMove, onAdd }: Props) {
     const list = over ? lists.current.get(over.id as Stage) : undefined;
     const rect = active.rect.current.translated;
     if (!over || !list || !rect) return null;
-    setStep(rect.height + CARD_GAP);
+    const nextStep = rect.height + CARD_GAP;
+    if (step !== nextStep) setStep(nextStep);
     const stage = over.id as Stage;
-    const measured = slotsIn(slots.current, stage, list, active.id as number);
-    return { stage, ...dropPoint(measured, heightInList(list, rect)) };
+    const { top, slots: measured } = columnMetrics(slots.current, stage, list, active.id as number);
+    return { stage, ...dropPoint(measured, heightInList(list, top, rect)) };
   }
 
   function handleDragMove(event: DragMoveEvent) {
@@ -325,19 +334,25 @@ export function Board({ deals, today, onMove, onAdd }: Props) {
     // would show the card back in its old place for a frame.
     settleTimer.current = setTimeout(settle, SETTLE_LIMIT_MS);
     onMove({ dealId, stage: target.stage, beforeDealId: target.beforeId });
-    setLandedId(dealId);
+    setLanding({ id: dealId, deals });
   }
 
-  // The new order has arrived, so the gap the drop left open can close.
-  useLayoutEffect(settle, [deals, settle]);
+  // Close the gap in the same render that receives the updated deal order, avoiding
+  // an extra synchronous useLayoutEffect pass across long columns before paint.
+  const hasLanded = landing !== null && landing.deals !== deals;
+  const effectiveDraggingId = hasLanded ? null : draggingId;
+  const effectiveDrop = hasLanded ? null : drop;
+  const landedId = landing?.id ?? null;
+
+  useEffect(settle, [deals, settle]);
 
   useEffect(() => {
     if (landedId === null) return;
-    const timer = setTimeout(() => setLandedId(null), 400);
+    const timer = setTimeout(() => setLanding(null), 400);
     return () => clearTimeout(timer);
   }, [landedId]);
 
-  const activeDeal = draggingId === null ? undefined : deals.find((deal) => deal.id === draggingId);
+  const activeDeal = effectiveDraggingId === null ? undefined : deals.find((deal) => deal.id === effectiveDraggingId);
 
   return (
     <DndContext
@@ -356,11 +371,11 @@ export function Board({ deals, today, onMove, onAdd }: Props) {
       <Columns
         columns={columns}
         today={today}
-        draggingId={draggingId}
+        draggingId={effectiveDraggingId}
         draggingStage={activeDeal?.stage ?? null}
         landedId={landedId}
         landedStage={deals.find((deal) => deal.id === landedId)?.stage ?? null}
-        drop={drop}
+        drop={effectiveDrop}
         step={step}
         onAdd={onAdd}
         listRef={listRef}
