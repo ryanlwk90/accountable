@@ -22,7 +22,7 @@ The MVP is built and its automated tests pass (1,368 tests passed). `docs/spec.m
 
 ## CI
 
-- **GitHub Actions (`.github/workflows/ci.yml`)**: runs on every push to any branch with a `check` job that installs `gitleaks` (`v8.30.1`) and scans git history and files first, installs Node 26 and the latest `uv` (`astral-sh/setup-uv@v10.4.0`), installs dependencies, runs `npm run check` with the runner's preinstalled Chrome, and uploads `playwright-report` on failure.
+- **GitHub Actions (`.github/workflows/ci.yml`)**: runs on every push to any branch with a `check` job that installs `gitleaks` (`v8.30.1`) and scans git history and files first, installs Node 26 and the latest `uv` (`astral-sh/setup-uv@v10.4.0`), installs dependencies, and runs `npm run check:quick` (excluding end-to-end and speed tests).
 
 ## Harness improvement
 
