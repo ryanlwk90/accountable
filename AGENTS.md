@@ -4,7 +4,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 ## Where to find things
 
-Read `docs/spec.md` first. It describes the whole product as it stands today.
+Read `docs/spec.md` first for the product overview and index, then read only the area files in `docs/specs/` that the current change touches. Keep the spec files that a change affects up to date in the same change.
 
 - `docs/STANDARDS.md`: how code is written in this repo. Follow it in every change
 - `docs/TECH_STACK.md`: the stack
