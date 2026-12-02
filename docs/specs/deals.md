@@ -1,0 +1,44 @@
+# Deals & pipeline
+
+## Stage changes
+
+- **S1.** These rules apply however a stage changes: on the board, in the deal form, or anywhere else.
+
+| Move | Probability | Close date | Main contact | Timeline |
+|---|---|---|---|---|
+| To an open stage | The new stage's usual one | Unchanged | Unchanged | New entry |
+| To Won | 100% | Today | Status becomes Customer | New entry |
+| To Lost | 0% | Today | Unchanged | New entry |
+| From Won or Lost to an open stage | The new stage's usual one | Unchanged | Unchanged, stays a Customer if they were one | New entry |
+
+- **S2.** The entry reads "Moved from Proposal to Negotiation". It appears on the deal's timeline, on its main contact's timeline, on its organization's timeline and in the dashboard's recent activity.
+- **S3.** Moving a card within its own column changes nothing but its place, and adds no entry.
+- **S4.** A probability set by hand stays until the stage changes.
+- **S5.** A won deal with a blank main contact is still won. There's just no contact to update.
+- **S6.** A contact's status can be edited by hand at any time. Nothing else changes it back.
+- **S7.** A reopened deal keeps its close date, so it shows as late from the next day until someone sets a new date.
+- **S8.** A deal added straight into Won counts as a win, so its main contact becomes a customer. It gets no stage-change entry.
+- **S9.** A deal whose stage changes anywhere but the board goes to the top of its new column.
+
+## Pipeline
+
+- **P1.** One column per stage, in order: New, Qualified, Proposal, Negotiation, Won, Lost. Each column is headed by a solid block in its stage color.
+- **P2.** Dragging a card to another column changes its stage, following S1. Dragging within a column changes its place. A card can be dropped anywhere and stays there after a refresh and a restart.
+- **P3.** The board shows the total value and expected revenue of open deals. Each open column shows its deal count, total value and expected revenue. Won and Lost show their count and total value.
+- **P4.** All figures change the moment a card lands, before the server replies. If the save fails, the card returns to where it was and a message says so.
+- **P5.** A card shows the deal's name, organization, main contact, value, probability and close date. Clicking it opens the deal.
+- **P6.** A late card stands out through a Late chip and a soft Raspberry tint across the whole card (pale in light mode, deep in dark mode).
+- **P7.** Each column has an Add deal button that opens the form at that stage.
+- **P8.** After a drop on Won or Lost, a message says what else changed, such as "Marked as Won. Close date set to today. Sam Carter is now a customer."
+- **P9.** Cards can also be moved with the keyboard. Space picks up, arrow keys move, Space drops, Enter opens the deal.
+- **P10.** There's no undo on the board.
+- **P11.** Every deal stays on the board, and each column scrolls by itself.
+
+## Backend rules
+
+`rules.py` applies stage transitions inside a single database transaction:
+1. Add `stage_changes` row.
+2. Set probability to new stage's usual probability, unless explicitly provided.
+3. On Won or Lost, set close date to today, unless explicitly provided.
+4. On Won, set main contact status to `customer`.
+5. Position deal at the top of the target column.
