@@ -12,7 +12,7 @@
 ## Running and keeping data
 
 - **C1.** `npm run dev` is the one documented command. With Node 24+ and uv installed, it starts the app and prints its address.
-- **C2.** After first run, the app starts and works with no internet connection.
+- **C2.** Running the app requires an internet connection for Supabase. The tests still run without one.
 - **C3.** Every change survives a browser refresh and a restart.
 - **C4.** `npm run seed` resets to sample data. `npm run empty` clears every record. Both require typing `yes`.
 - **C5.** After `npm run empty`, every screen still works and invites the first record.
@@ -108,7 +108,7 @@ data/                             SQLite database folder
 
 ## Data model
 
-Every table has `id` and `created_at`, and all but `stage_changes` have `updated_at`.
+Every table has `id` and `created_at`, and all but `stage_changes` have `updated_at`, `created_by`, and `updated_by`.
 
 - **organizations**: `name` (required), `website`, `industry`, `notes`.
 - **contacts**: `name` (required), `email`, `phone`, `job_title`, `organization_id` (foreign key, nullable), `status` (`lead`, `qualified`, `customer`).
@@ -120,10 +120,11 @@ A global write lock in `db.py` coordinates concurrent write operations across th
 
 ## API
 
-All routes under `/api` respond with JSON.
+All routes under `/api` require a valid Supabase Auth token and respond with JSON.
 
 | Method and path | Purpose |
 |---|---|
+| `GET /search?q=` | Search organizations, contacts and deals by name |
 | `GET /meta` | Stages, usual probabilities, statuses, activity types |
 | `GET, POST /organizations` | List all, create |
 | `GET, PATCH, DELETE /organizations/{id}` | Detail with relations, update, delete |
@@ -146,11 +147,17 @@ All routes under `/api` respond with JSON.
 | `npm run seed` | Resets to sample data after typing `yes` |
 | `npm run empty` | Clears all records after typing `yes` |
 
+## Deployment & configuration
+
+- Settings live in `.env` as `DATABASE_URL`, `SUPABASE_URL`, and `SUPABASE_PUBLISHABLE_KEY`.
+- Production data lives in Postgres on Supabase through SQLAlchemy Core. Tests keep their own SQLite databases.
+- The app deploys to Render's free plan as one web service (`render.yaml`, with Supabase settings entered in Render): FastAPI serves the built frontend and `/api`, runs Alembic migrations on start, and answers at its `.onrender.com` address.
+
 ## Security
 
-- Backend and Vite listen on local interface `127.0.0.1` only.
-- `TrustedHostMiddleware` allows only `localhost` and `127.0.0.1`.
-- Vite `cors: false` and strict `fs.allow` boundary ensure external origins cannot reach local database files.
+- In development, backend and Vite listen on `127.0.0.1` only.
+- `TrustedHostMiddleware` allows `localhost`, `127.0.0.1`, and the configured Render host.
+- Every `/api` route verifies the Supabase Auth token and derives the user from it.
 - Zero raw SQL strings; all inputs validated via Pydantic and Zod.
 
 ## Testing

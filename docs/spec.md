@@ -10,9 +10,9 @@ A small business keeps track of its customers and sales in spreadsheets, inboxes
 
 ## What Accountable is
 
-Accountable is a business management system: a sales CRM that will grow into a full Business OS, including ERP. Today it's a complete sales CRM for one person, running on their own computer: a private Salesforce that does the everyday CRM essentials really well. It should feel sharp, modern and professional, and be a pleasure to use.
+Accountable is a business management system: a sales CRM that will grow into a full Business OS, including ERP. Today it's a shared sales CRM for a small team on the web: a private Salesforce that does the everyday CRM essentials really well. It should feel sharp, modern and professional, and be a pleasure to use.
 
-**Who uses it:** one salesperson, using Accountable on their own computer every day with their own real data. They start from the sample data to look around, then clear it and type in their own records. The rest of the sales team joins later. No other systems are involved yet.
+**Who uses it:** a small sales team sharing one Accountable on the web. Everyone signs in and works on the same organizations, contacts and deals, and each record shows who added it. No other systems are involved yet.
 
 **Five sections:**
 
@@ -33,8 +33,8 @@ Accountable is a business management system: a sales CRM that will grow into a f
 
 **Not in Accountable yet:**
 
-- Sign-in, user accounts, several people sharing the same data, or a record of who did what
-- Reaching Accountable from anywhere but the computer it runs on
+- Roles and permissions (everyone can do everything)
+- Signing in with Google, magic links or a password reset
 - A layout for phones
 - AI features
 - Email, calendar or phone integrations
@@ -49,6 +49,7 @@ Accountable is a business management system: a sales CRM that will grow into a f
 
 | File | Covers |
 |---|---|
+| [`docs/specs/auth.md`](specs/auth.md) | Sign-in, user menu, attribution |
 | [`docs/specs/app-shell.md`](specs/app-shell.md) | Terms, app shell, visual design, design reference, quality |
 | [`docs/specs/records.md`](specs/records.md) | Tables, adding and editing, deleting, record pages |
 | [`docs/specs/deals.md`](specs/deals.md) | Stage changes, pipeline, backend rules |
