@@ -16,12 +16,13 @@
 
 ## App shell
 
-- **N1.** A top bar on every screen links to the five sections: Dashboard, Organizations, Contacts, Deals and Pipeline, and includes a light/dark mode icon toggle beside today's date. The app opens on the Dashboard.
+- **N1.** A top bar on every screen links to the five sections: Dashboard, Organizations, Contacts, Deals and Pipeline, and includes a search box, today's date, and a user menu under the user's initials. The app opens on the Dashboard.
 - **N2.** Every section and record has its own address, so refresh, back and forward all work.
-- **N3.** The app opens in light mode by default, supports switching to dark mode from any screen (including charts, dialogs and messages), and remembers the choice in browser `localStorage` across reloads without following the device's dark mode setting. It's designed for 1280px wide and up; there's no phone layout.
+- **N3.** The app opens in light mode by default, supports switching between Light, Dark, and System from the user menu on any screen (including charts, dialogs and messages), and remembers the choice in browser `localStorage` across reloads. System follows the device's dark mode setting. It's designed for 1280px wide and up; there's no phone layout.
 - **N4.** Opening a record that no longer exists shows "This deal no longer exists" (or the matching word) with a link back to its section. So does an address that couldn't be a record, such as `/deals/abc`. An unknown address shows "This page no longer exists" with a link to the Dashboard, and keeps the top bar.
 - **N5.** If the backend can't be reached, the app says so and says to check that Accountable is still running. It never shows a blank screen.
 - **N6.** If a screen's data can't be read for any other reason, the screen says so and offers Try again. What's already showing stays, and a failed read never shows figures or an empty list as if they were real.
+- **N7.** A search box in the top bar finds any organization, contact or deal by part of a name, ignoring case, and works the same on SQLite and Postgres.
 
 ## Visual design
 

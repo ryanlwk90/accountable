@@ -59,8 +59,8 @@
 
 ## Record pages
 
-- **R1.** An organization's page shows its details and notes, its contacts, its deals and the combined timeline. It has Add contact and Add deal buttons.
-- **R2.** A contact's page shows their details, status and organization, the deals where they're the main contact, and their timeline. It has an Add deal button.
-- **R3.** A deal's page shows its details, stage, value, probability, expected revenue, close date, organization and main contact, a Late chip if late, and its timeline.
+- **R1.** An organization's page shows its details and notes, who added it, its contacts, its deals and the combined timeline. It has Add contact and Add deal buttons.
+- **R2.** A contact's page shows their details, status, organization, who added them, the deals where they're the main contact, and their timeline. It has an Add deal button.
+- **R3.** A deal's page shows its details, stage, value, probability, expected revenue, close date, organization, main contact, who added it, a Late chip if late, and its timeline.
 - **R4.** Each page has Edit and Delete. After a delete, the app returns to the section's table.
 - **R5.** The contacts and deals listed on these pages are short linked lists, not tables.
