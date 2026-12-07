@@ -48,6 +48,9 @@ export default defineConfig({
     // page drawing, which hangs the test. Nothing here needs a real GPU.
     launchOptions: { args: ["--disable-gpu"] },
     viewport: { width: 1440, height: 900 },
+    extraHTTPHeaders: {
+      Authorization: "Bearer test-token",
+    },
     trace: "off",
     screenshot: "only-on-failure",
   },

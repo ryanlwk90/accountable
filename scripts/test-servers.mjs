@@ -29,6 +29,7 @@ for (let index = 0; index < workers; index += 1) {
   mkdirSync(path.dirname(stack.database), { recursive: true });
   const env = {
     ...process.env,
+    ACCOUNTABLE_AUTH_MODE: "test",
     ACCOUNTABLE_DB: stack.database,
     ACCOUNTABLE_WEB_PORT: String(stack.webPort),
     ACCOUNTABLE_API_PORT: String(stack.apiPort),
@@ -61,7 +62,7 @@ for (const { child, url } of servers) {
 
 async function isUp(url) {
   try {
-    return (await fetch(url)).ok;
+    return (await fetch(url)).status < 500;
   } catch {
     return false;
   }

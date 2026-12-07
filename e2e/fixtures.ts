@@ -51,6 +51,13 @@ export const test = base.extend<Fixtures>({
         if (!LOCAL_HOSTS.has(url.hostname)) watchState.problems.push(`Left the computer: ${request.url()}`);
       });
 
+      await page.addInitScript(() => {
+        localStorage.setItem(
+          "accountable.test-session",
+          JSON.stringify({ email: "test@example.com", accessToken: "test-token" }),
+        );
+      });
+
       await use();
 
       expect(watchState.problems, "Console errors or outside requests").toEqual([]);
