@@ -7,7 +7,7 @@ from alembic import op
 from alembic.autogenerate import compare_metadata
 from alembic.migration import MigrationContext
 from conftest import insert_row
-from sqlalchemy import column, delete, insert, inspect, select, table
+from sqlalchemy import column, delete, insert, inspect, select, table, text
 
 
 def live() -> dict:
@@ -171,13 +171,22 @@ def older_database(tmp_path, monkeypatch):
 
 
 def test_upgrading_an_older_database_keeps_every_row_and_link(older_database):
-    before = everything()
+    with db.reading() as conn:
+        before = {
+            t: conn.execute(text(f"SELECT * FROM {t} ORDER BY id")).fetchall()
+            for t in ("organizations", "contacts", "deals", "activities")
+        }
     db.dispose()
 
     assert db.prepare_database(nothing) is False
 
     assert all(before.values())
-    assert everything() == before
+    with db.reading() as conn:
+        after = {
+            t: conn.execute(text(f"SELECT * FROM {t} ORDER BY id")).fetchall()
+            for t in ("organizations", "contacts", "deals", "activities")
+        }
+    assert {t: [row[: len(before[t][0])] for row in after[t]] for t in before} == before
     with db.reading() as conn:
         assert conn.exec_driver_sql("PRAGMA foreign_key_check").all() == []
 
@@ -217,7 +226,14 @@ def test_the_delete_rules_still_work_after_an_upgrade(older_database):
 
 
 def test_an_upgrade_that_stops_partway_changes_nothing(older_database, monkeypatch):
-    before = everything()
+    def snapshot():
+        with db.reading() as conn:
+            return {
+                t: conn.execute(text(f"SELECT * FROM {t} ORDER BY id")).fetchall()
+                for t in ("organizations", "contacts", "deals", "activities")
+            }
+
+    before = snapshot()
     db.dispose()
     real = op.batch_alter_table
     tables_reached = []
@@ -234,12 +250,13 @@ def test_an_upgrade_that_stops_partway_changes_nothing(older_database, monkeypat
             db.prepare_database(nothing)
 
     assert len(tables_reached) == 3
-    assert everything() == before
+    assert snapshot() == before
     assert not [name for name in inspect(db.engine()).get_table_names() if name.startswith("_alembic")]
     assert "AUTOINCREMENT" not in built_tables()["organizations"]
 
     # Nothing is left in the way of the next start.
     db.dispose()
     db.prepare_database(nothing)
-    assert everything() == before
+    after = snapshot()
+    assert {t: [row[: len(before[t][0])] for row in after[t]] for t in before} == before
     assert "AUTOINCREMENT" in built_tables()["stage_changes"]

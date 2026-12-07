@@ -7,6 +7,8 @@ def _times() -> list[Column]:
     return [
         Column("created_at", DateTime, nullable=False, default=utc_now),
         Column("updated_at", DateTime, nullable=False, default=utc_now, onupdate=utc_now),
+        Column("created_by", Text),
+        Column("updated_by", Text),
     ]
 
 

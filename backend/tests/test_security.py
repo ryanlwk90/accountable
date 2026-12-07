@@ -6,10 +6,10 @@ LOCAL = "http://localhost"
 
 
 def client(base_url: str = LOCAL) -> TestClient:
-    return TestClient(app, base_url=base_url)
+    return TestClient(app, base_url=base_url, headers={"Authorization": "Bearer test-token"})
 
 
-def test_local_hosts_are_accepted():
+def test_local_hosts_are_accepted(api):
     assert client("http://localhost").get("/api/meta").status_code == 200
     assert client("http://127.0.0.1").get("/api/meta").status_code == 200
 

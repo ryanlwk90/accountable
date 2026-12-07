@@ -5,6 +5,12 @@ import path from "node:path";
 
 import { ROOT, setup, start } from "./setup.mjs";
 
+try {
+  process.loadEnvFile(path.join(ROOT, ".env"));
+} catch {
+  // .env is optional
+}
+
 const webPort = Number(process.env.ACCOUNTABLE_WEB_PORT ?? 5173);
 const apiPort = Number(process.env.ACCOUNTABLE_API_PORT ?? 8765);
 const READY_TIMEOUT_MS = 60_000;
@@ -40,7 +46,7 @@ async function waitUntilReady(isRunning) {
   const deadline = Date.now() + READY_TIMEOUT_MS;
   while (Date.now() < deadline && isRunning()) {
     const ready =
-      (await answers(`http://127.0.0.1:${apiPort}/api/meta`)) && (await answers(`http://127.0.0.1:${webPort}/`));
+      (await answers(`http://127.0.0.1:${apiPort}/api/health`)) && (await answers(`http://127.0.0.1:${webPort}/`));
     if (ready) return true;
     await new Promise((resolve) => setTimeout(resolve, 200));
   }

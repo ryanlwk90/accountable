@@ -1,11 +1,12 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import delete, insert, select, update
 
 from accountable import db
+from accountable.auth import get_current_user
 from accountable.crm import schemas
 from accountable.crm.tables import activities, contacts, deals
 
-router = APIRouter(prefix="/activities")
+router = APIRouter(prefix="/activities", dependencies=[Depends(get_current_user)])
 
 
 def _get(conn, activity_id: int):
@@ -16,8 +17,12 @@ def _get(conn, activity_id: int):
 
 
 @router.post("", status_code=201)
-def add_activity(body: schemas.ActivityCreate, now: schemas.Now) -> schemas.Activity:
+def add_activity(
+    body: schemas.ActivityCreate, now: schemas.Now, user: str = Depends(get_current_user)
+) -> schemas.Activity:
     values = body.model_dump()
+    values["created_by"] = user
+    values["updated_by"] = user
     if (values["contact_id"] is None) == (values["deal_id"] is None):
         raise schemas.FieldError({"contact_id": "Choose a contact or a deal, not both"})
     values["occurred_at"] = values["occurred_at"] or now
@@ -31,11 +36,14 @@ def add_activity(body: schemas.ActivityCreate, now: schemas.Now) -> schemas.Acti
 
 
 @router.patch("/{activity_id}")
-def edit_activity(activity_id: schemas.PathId, body: schemas.ActivityUpdate) -> schemas.Activity:
+def edit_activity(
+    activity_id: schemas.PathId, body: schemas.ActivityUpdate, user: str = Depends(get_current_user)
+) -> schemas.Activity:
     fields = body.model_dump(exclude_unset=True)
     with db.writing() as conn:
         _get(conn, activity_id)
         if fields:
+            fields["updated_by"] = user
             conn.execute(update(activities).where(activities.c.id == activity_id).values(**fields))
         return schemas.Activity(**_get(conn, activity_id)._mapping)
 

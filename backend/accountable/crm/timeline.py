@@ -34,6 +34,7 @@ def _merged(activity_scope: ColumnElement[bool], change_scope: ColumnElement[boo
             contacts.c.name.label("contact_name"),
             activities.c.deal_id.label("deal_id"),
             deals.c.name.label("deal_name"),
+            activities.c.created_by.label("created_by"),
         )
         .select_from(activities_with_names)
         .where(activity_scope)
@@ -53,6 +54,7 @@ def _merged(activity_scope: ColumnElement[bool], change_scope: ColumnElement[boo
             literal(None).label("contact_name"),
             stage_changes.c.deal_id.label("deal_id"),
             deals.c.name.label("deal_name"),
+            literal(None).label("created_by"),
         )
         .select_from(stage_changes.join(deals))
         .where(change_scope)
@@ -78,6 +80,7 @@ def _entry(row: Any) -> schemas.TimelineEntry:
         follow_up_date=_as_date(row.follow_up_date),
         follow_up_done=bool(row.follow_up_done),
         about=about,
+        created_by=row.created_by,
     )
 
 

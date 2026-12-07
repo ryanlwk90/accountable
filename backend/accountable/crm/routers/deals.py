@@ -1,14 +1,15 @@
 from datetime import date
 from typing import Any
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import delete, func, select, update
 
 from accountable import db
+from accountable.auth import get_current_user
 from accountable.crm import rules, schemas, timeline
 from accountable.crm.tables import activities, contacts, deals, organizations, stage_changes
 
-router = APIRouter(prefix="/deals")
+router = APIRouter(prefix="/deals", dependencies=[Depends(get_current_user)])
 
 _with_names = select(
     deals,
@@ -59,8 +60,12 @@ def list_deals() -> list[schemas.Deal]:
 
 
 @router.post("", status_code=201)
-def add_deal(body: schemas.DealCreate, today: schemas.Today, now: schemas.Now) -> schemas.Deal:
+def add_deal(
+    body: schemas.DealCreate, today: schemas.Today, now: schemas.Now, user: str = Depends(get_current_user)
+) -> schemas.Deal:
     values = body.model_dump()
+    values["created_by"] = user
+    values["updated_by"] = user
     if values["close_date"] is None and values["stage"] in rules.OPEN_STAGES:
         raise schemas.FieldError({"close_date": schemas.FIELD_MESSAGES["close_date"]})
     _check_close_date(values["stage"], values["close_date"], today)
@@ -81,6 +86,7 @@ def edit_deal(
     body: schemas.DealUpdate,
     today: schemas.Today,
     now: schemas.Now,
+    user: str = Depends(get_current_user),
 ) -> schemas.Deal:
     fields = body.model_dump(exclude_unset=True)
     with db.writing() as conn:
@@ -96,7 +102,8 @@ def edit_deal(
 
         # Links go first, so a deal won in this same edit reaches its new contact.
         given = {key: fields.pop(key) for key in ("probability", "close_date") if moving and key in fields}
-        if fields:
+        if fields or moving:
+            fields["updated_by"] = user
             conn.execute(update(deals).where(deals.c.id == deal_id).values(**fields))
         if moving:
             rules.change_stage(conn, deal_id, stage, today=today, now=now, **given)
@@ -109,9 +116,11 @@ def move_deal(
     body: schemas.DealMove,
     today: schemas.Today,
     now: schemas.Now,
+    user: str = Depends(get_current_user),
 ) -> schemas.MoveResult:
     with db.writing() as conn:
         _get(conn, deal_id)
+        conn.execute(update(deals).where(deals.c.id == deal_id).values(updated_by=user))
         result = rules.change_stage(conn, deal_id, body.stage, today=today, now=now, to_top=False)
         # A card dropped on itself stays put, unless it's changed column and isn't there yet.
         if result.changed or body.before_deal_id != deal_id:

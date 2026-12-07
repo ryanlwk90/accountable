@@ -119,11 +119,12 @@ def contact_row(database):
 
 
 @pytest.fixture
-def api(database) -> Iterator[TestClient]:
+def api(database, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
     """The API on a fresh database, with today and now fixed."""
     from accountable.main import app
 
+    monkeypatch.setenv("ACCOUNTABLE_AUTH_MODE", "test")
     app.dependency_overrides[db.local_today] = lambda: TODAY
     app.dependency_overrides[db.utc_now] = lambda: NOW
-    yield TestClient(app, base_url="http://localhost")
+    yield TestClient(app, base_url="http://localhost", headers={"Authorization": "Bearer test-token"})
     app.dependency_overrides.clear()

@@ -4,14 +4,15 @@ from collections.abc import Iterable, Sequence
 from datetime import date
 from typing import Any
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from sqlalchemy import and_, select
 
 from accountable import db
+from accountable.auth import get_current_user
 from accountable.crm import rules, schemas, timeline
 from accountable.crm.tables import activities, contacts, deals, stage_changes
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(get_current_user)])
 
 MONTHS = 12
 RECENT = 10

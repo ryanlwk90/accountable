@@ -6,12 +6,17 @@ import { META, mockApi, user } from "./test-utils";
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 9, 31, 12, 0) });
+  localStorage.setItem(
+    "accountable.test-session",
+    JSON.stringify({ accessToken: "test-token", user: { email: "test@example.com" } }),
+  );
   // Every other read fails, which each page handles in its own way.
   mockApi({ "GET /meta": META });
 });
 
 afterEach(() => {
   vi.useRealTimers();
+  localStorage.clear();
   queryClient.clear();
 });
 

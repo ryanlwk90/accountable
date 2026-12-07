@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from "react";
 
+import { getAccessToken, signOut } from "./supabase";
+
 export type ApiErrorKind = "fields" | "missing" | "connection" | "server";
 
 export class ApiError extends Error {
@@ -64,11 +66,16 @@ function loseConnection(): never {
 }
 
 async function send(path: string, { method = "GET", body, signal }: Options): Promise<Response> {
+  const token = await getAccessToken();
+  const headers: Record<string, string> = {};
+  if (token) headers.Authorization = `Bearer ${token}`;
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+
   try {
     return await fetch(`/api${path}`, {
       method,
       signal,
-      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+      headers: Object.keys(headers).length > 0 ? headers : undefined,
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch (error) {
@@ -111,6 +118,9 @@ export async function api<T>(path: string, options: Options = {}): Promise<T> {
   const reply = await send(path, options);
   if (isFromDevServer(reply)) loseConnection();
   setConnectionLost(false);
+  if (reply.status === 401) {
+    await signOut();
+  }
   if (!reply.ok) throw errorFor(reply.status, await readErrorReply(reply));
   return (reply.status === 204 ? undefined : await reply.json()) as T;
 }

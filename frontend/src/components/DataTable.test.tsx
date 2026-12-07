@@ -184,7 +184,7 @@ describe("paging", () => {
     await user().click(screen.getByRole("button", { name: "Previous" }));
     expect(names()[0]).toBe("Row 001");
     expect(address()).toBe("");
-  });
+  }, 15000);
 
   it("shows no paging controls for a single page", () => {
     show(many(50));

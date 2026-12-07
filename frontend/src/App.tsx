@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { QueryClient, QueryClientProvider, type DefaultOptions } from "@tanstack/react-query";
 import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
@@ -13,6 +14,8 @@ import { Organization } from "./crm/pages/Organization";
 import { Organizations } from "./crm/pages/Organizations";
 import { Pipeline } from "./crm/pages/Pipeline";
 import { useMeta } from "./crm/queries";
+import { getSession, onAuthStateChange, type AuthSession } from "./lib/supabase";
+import { SignIn } from "./pages/SignIn";
 
 // The backend is on this computer, so losing Wi-Fi must not pause anything.
 export const queryDefaults: DefaultOptions = {
@@ -45,6 +48,25 @@ const router = createBrowserRouter([
 ]);
 
 export function App() {
+  const [session, setSession] = useState<AuthSession | null | undefined>(undefined);
+
+  useEffect(() => {
+    let active = true;
+    void getSession().then((initial) => {
+      if (active) setSession(initial);
+    });
+    const unsubscribe = onAuthStateChange((next) => {
+      setSession(next);
+    });
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, []);
+
+  if (session === undefined) return null;
+  if (!session) return <SignIn />;
+
   return (
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
