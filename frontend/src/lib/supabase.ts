@@ -66,7 +66,7 @@ export async function signInWithPassword(email: string, password: string): Promi
       return { error: "Email and password are required." };
     }
     const session: AuthSession = {
-      accessToken: `test-token:${email.trim()}`,
+      accessToken: `test-user:${email.trim()}`,
       user: { email: email.trim() },
     };
     localStorage.setItem(TEST_SESSION_KEY, JSON.stringify(session));
