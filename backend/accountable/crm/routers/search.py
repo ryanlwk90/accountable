@@ -1,10 +1,11 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from sqlalchemy import select
 
 from accountable import db
+from accountable.auth import get_current_user
 from accountable.crm.tables import contacts, deals, organizations
 
-router = APIRouter(prefix="/search")
+router = APIRouter(prefix="/search", dependencies=[Depends(get_current_user)])
 
 _LIMIT = 10
 
