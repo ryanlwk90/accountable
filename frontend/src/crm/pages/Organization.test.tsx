@@ -102,7 +102,7 @@ describe("an organization's page", () => {
   it("shows None for details that are blank, and no notes", async () => {
     await showHarbor(BLANK);
     const details = panel("Details");
-    expect(details.getAllByText("None")).toHaveLength(2);
+    expect(details.getAllByText("None")).toHaveLength(3);
     expect(details.queryByText(/Prefers calls/)).toBeNull();
   });
 

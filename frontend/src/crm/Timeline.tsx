@@ -80,6 +80,9 @@ const Entry = memo(function Entry({ entry, today, onEdit, onDelete, onTick }: En
         <p className="flex flex-wrap items-center gap-x-3 text-[13px] leading-[18px] text-muted">
           <span>{style.label}</span>
           <span className="num text-[12px]">{formatDateTime(entry.at)}</span>
+          {(entry as { created_by?: string | null }).created_by && (
+            <span>by {(entry as { created_by?: string | null }).created_by}</span>
+          )}
           <Link to={aboutPath(entry.about)} className="link">
             {entry.about.name}
           </Link>

@@ -6,18 +6,19 @@ import { THEME_KEY, getTheme, setTheme, useTheme } from "./theme";
 afterEach(() => {
   localStorage.clear();
   delete document.documentElement.dataset.theme;
+  vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
 describe("theme state", () => {
-  it("defaults to light mode when storage is empty or invalid", () => {
-    expect(getTheme()).toBe("light");
+  it("defaults to system mode when storage is empty or invalid", () => {
+    expect(getTheme()).toBe("system");
 
     localStorage.setItem(THEME_KEY, "midnight");
-    expect(getTheme()).toBe("light");
+    expect(getTheme()).toBe("system");
   });
 
-  it("ignores the device prefers-color-scheme setting", () => {
+  it("follows the device prefers-color-scheme setting when in system mode", () => {
     vi.stubGlobal(
       "matchMedia",
       vi.fn().mockImplementation((query: string) => ({
@@ -27,14 +28,14 @@ describe("theme state", () => {
         removeEventListener: vi.fn(),
       })),
     );
-    expect(getTheme()).toBe("light");
+    expect(getTheme()).toBe("system");
   });
 
-  it("falls back to light mode when localStorage throws", () => {
+  it("falls back to system mode when localStorage throws", () => {
     vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
       throw new Error("Storage blocked");
     });
-    expect(getTheme()).toBe("light");
+    expect(getTheme()).toBe("system");
 
     vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
       throw new Error("Storage blocked");
@@ -55,12 +56,12 @@ describe("theme state", () => {
     expect(getTheme()).toBe("light");
   });
 
-  it("toggles via useTheme and syncs with storage events", () => {
+  it("updates via useTheme and syncs with storage events", () => {
     const { result } = renderHook(() => useTheme());
-    expect(result.current.theme).toBe("light");
+    expect(result.current.theme).toBe("system");
     expect(document.documentElement.dataset.theme).toBe("light");
 
-    act(() => result.current.toggleTheme());
+    act(() => result.current.setTheme("dark"));
     expect(result.current.theme).toBe("dark");
     expect(document.documentElement.dataset.theme).toBe("dark");
     expect(localStorage.getItem(THEME_KEY)).toBe("dark");

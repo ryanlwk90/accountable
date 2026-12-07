@@ -53,6 +53,7 @@ function OrganizationRecord({ id }: { id: number }) {
                   )}
                 </Detail>
                 <Detail label="Industry">{record.industry ?? NONE}</Detail>
+                <Detail label="Added by">{(record as { created_by?: string | null }).created_by ?? NONE}</Detail>
               </dl>
               {record.notes && <p className="mt-2 whitespace-pre-wrap text-muted">{record.notes}</p>}
             </SidePanel>

@@ -11,7 +11,7 @@ from typing import TypedDict
 
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import URL, Connection, Engine, MetaData, create_engine, event
+from sqlalchemy import URL, Connection, Engine, MetaData, create_engine, event, inspect
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_PATH = ROOT / "data" / "accountable.db"
@@ -50,6 +50,17 @@ def local_today() -> date:
     return date.today()
 
 
+def database_url() -> str | None:
+    url = os.environ.get("DATABASE_URL")
+    if not url:
+        return None
+    if url.startswith("postgres://"):
+        return "postgresql+psycopg://" + url.removeprefix("postgres://")
+    if url.startswith("postgresql://"):
+        return "postgresql+psycopg://" + url.removeprefix("postgresql://")
+    return url
+
+
 def database_path() -> Path:
     return Path(os.environ.get("ACCOUNTABLE_DB") or DEFAULT_PATH).resolve()
 
@@ -67,7 +78,8 @@ def _make_engine(path: Path, *, foreign_keys: bool = True, **connect_args: objec
 def engine() -> Engine:
     global _engine
     if _engine is None:
-        _engine = _make_engine(database_path())
+        url = database_url()
+        _engine = create_engine(url) if url else _make_engine(database_path())
     return _engine
 
 
@@ -111,6 +123,14 @@ def _upgrade(path: Path, revision: str = "head") -> None:
         migrating.dispose()
 
 
+def _upgrade_engine(target: Engine, revision: str = "head") -> None:
+    config = Config()
+    config.set_main_option("script_location", str(MIGRATIONS).replace("%", "%%"))
+    with target.begin() as connection:
+        config.attributes["connection"] = connection
+        command.upgrade(config, revision)
+
+
 def prepare_database(fill_new: Callable[[Connection], None]) -> bool:
     """Bring the database up to date, building it first if it's new.
 
@@ -120,6 +140,15 @@ def prepare_database(fill_new: Callable[[Connection], None]) -> bool:
 
     Returns True if the database was just built.
     """
+    if database_url():
+        target = engine()
+        is_new = not inspect(target).has_table("organizations")
+        _upgrade_engine(target)
+        if is_new:
+            with target.begin() as connection:
+                fill_new(connection)
+        return is_new
+
     path = database_path()
     path.parent.mkdir(parents=True, exist_ok=True)
 

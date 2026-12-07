@@ -68,6 +68,7 @@ function ContactRecord({ id }: { id: number }) {
                 <Detail label="Phone">
                   {record.phone ? <span className="num text-[13px]">{record.phone}</span> : NONE}
                 </Detail>
+                <Detail label="Added by">{(record as { created_by?: string | null }).created_by ?? NONE}</Detail>
               </dl>
             </SidePanel>
             <SidePanel

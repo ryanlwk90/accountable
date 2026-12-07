@@ -5,6 +5,10 @@ import { META, mockApi } from "./test-utils";
 
 describe("starting the app", () => {
   it("puts it in the page's root element, opening on the Dashboard", async () => {
+    localStorage.setItem(
+      "accountable.test-session",
+      JSON.stringify({ accessToken: "test-token", user: { email: "test@example.com" } }),
+    );
     mockApi({ "GET /meta": META });
     const root = document.createElement("div");
     root.id = "root";

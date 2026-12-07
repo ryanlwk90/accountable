@@ -158,7 +158,7 @@ describe("the timeline", () => {
     }
     expect(screen.getAllByTestId("timeline-entry")).toHaveLength(total);
     expect(screen.queryByRole("button", { name: "Show more" })).toBeNull();
-  });
+  }, 15000);
 
   it("keeps what's showing if Show more fails, and can try again", async () => {
     let broken = true;

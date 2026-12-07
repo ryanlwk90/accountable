@@ -100,7 +100,7 @@ describe("a contact's page", () => {
   it("shows None for details that are blank", async () => {
     await showSam(BLANK);
     const details = panel("Details");
-    expect(details.getAllByText("None")).toHaveLength(4);
+    expect(details.getAllByText("None")).toHaveLength(5);
     expect(details.queryByRole("link")).toBeNull();
   });
 

@@ -30,7 +30,9 @@ def with_id(path: str, value: object) -> str:
 @pytest.fixture
 def client(api) -> TestClient:
     """Answers the way the real server does, so a crash shows up as a 500 reply."""
-    return TestClient(app, base_url=LOCAL, raise_server_exceptions=False)
+    return TestClient(
+        app, base_url=LOCAL, raise_server_exceptions=False, headers={"Authorization": "Bearer test-token"}
+    )
 
 
 def test_the_routes_were_found():

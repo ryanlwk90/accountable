@@ -8,6 +8,15 @@ const apiPort = Number(process.env.ACCOUNTABLE_API_PORT ?? 8765);
 const cacheDir = process.env.ACCOUNTABLE_VITE_CACHE ?? "node_modules/.vite";
 
 export default defineConfig({
+  envDir: "..",
+  define: {
+    "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(
+      process.env.VITE_SUPABASE_URL ?? process.env.SUPABASE_URL ?? "",
+    ),
+    "import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY": JSON.stringify(
+      process.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? process.env.SUPABASE_PUBLISHABLE_KEY ?? "",
+    ),
+  },
   plugins: [react(), tailwindcss()],
   cacheDir,
   server: {

@@ -1,4 +1,3 @@
-import { Moon, Sun } from "lucide-react";
 import { NavLink, Outlet } from "react-router";
 import { Toaster } from "sonner";
 
@@ -6,7 +5,9 @@ import { formatDate } from "../lib/dates";
 import { useTheme } from "../lib/theme";
 import { useToday } from "../lib/useToday";
 import { ConnectionMessage } from "./ConnectionMessage";
+import { GlobalSearch } from "./GlobalSearch";
 import { Icon, type IconName } from "./Icon";
+import { UserMenu } from "./UserMenu";
 
 const SECTIONS: { to: string; label: string; icon: IconName }[] = [
   { to: "/", label: "Dashboard", icon: "dashboard" },
@@ -18,7 +19,7 @@ const SECTIONS: { to: string; label: string; icon: IconName }[] = [
 
 export function Shell() {
   const today = useToday();
-  const { theme, toggleTheme } = useTheme();
+  const { resolvedTheme } = useTheme();
   return (
     <div className="flex min-h-screen flex-col">
       <header className="mx-5 mt-3 flex h-14 flex-none items-center gap-7 rounded-panel bg-panel pr-[18px] pl-5">
@@ -42,22 +43,15 @@ export function Shell() {
         </nav>
         <div className="ml-auto flex items-center gap-2.5">
           <span className="num text-[13px] text-muted">{formatDate(today)}</span>
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-            aria-pressed={theme === "dark"}
-            className="icon-btn hover:bg-page"
-          >
-            {theme === "dark" ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
-          </button>
+          <GlobalSearch />
+          <UserMenu />
         </div>
       </header>
       <ConnectionMessage />
       <main className="flex min-h-0 flex-1 flex-col">
         <Outlet />
       </main>
-      <Toaster theme={theme} position="bottom-center" toastOptions={{ className: "font-sans" }} />
+      <Toaster theme={resolvedTheme} position="bottom-center" toastOptions={{ className: "font-sans" }} />
     </div>
   );
 }

@@ -69,6 +69,7 @@ function DealRecord({ id }: { id: number }) {
               <Detail label="Close date">
                 <span className="num text-[13px]">{formatDate(record.close_date)}</span>
               </Detail>
+              <Detail label="Added by">{(record as { created_by?: string | null }).created_by ?? NONE}</Detail>
               <Detail label="Organization">
                 {record.organization_id ? (
                   <Link to={`/organizations/${record.organization_id}`} className="link">

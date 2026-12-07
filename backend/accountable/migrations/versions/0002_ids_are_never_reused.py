@@ -18,6 +18,8 @@ TABLES = ["organizations", "contacts", "deals", "activities", "stage_changes"]
 
 
 def rebuild(autoincrement: bool) -> None:
+    if op.get_bind().dialect.name != "sqlite":
+        return
     for table in TABLES:
         with op.batch_alter_table(table, recreate="always", table_kwargs={"sqlite_autoincrement": autoincrement}):
             pass

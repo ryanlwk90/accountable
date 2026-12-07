@@ -194,6 +194,8 @@ class Organization(BaseModel):
     website: str | None
     industry: str | None
     notes: str | None
+    created_by: str | None = None
+    updated_by: str | None = None
 
 
 class OrganizationRow(Organization):
@@ -258,6 +260,8 @@ class Contact(BaseModel):
     organization_id: int | None
     organization_name: str | None
     status: str
+    created_by: str | None = None
+    updated_by: str | None = None
 
 
 class ContactRow(Contact):
@@ -314,6 +318,8 @@ class Deal(BaseModel):
     expected_revenue: int
     close_date: date
     position: int
+    created_by: str | None = None
+    updated_by: str | None = None
 
 
 class MoveChanges(BaseModel):
@@ -363,6 +369,8 @@ class Activity(BaseModel):
     occurred_at: UtcTime
     follow_up_date: date | None
     follow_up_done: bool
+    created_by: str | None = None
+    updated_by: str | None = None
 
 
 class About(BaseModel):
@@ -380,6 +388,7 @@ class TimelineEntry(BaseModel):
     follow_up_date: date | None
     follow_up_done: bool
     about: About
+    created_by: str | None = None
 
 
 class Timeline(BaseModel):
