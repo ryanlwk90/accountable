@@ -3,7 +3,7 @@ services:
     name: accountable
     runtime: python
     plan: free
-    buildCommand: pip install uv && uv sync --frozen --no-dev && npm ci --workspace=frontend && npm run build --workspace=frontend
+    buildCommand: pip install uv && uv sync --frozen --no-dev && npm ci --workspace=frontend --ignore-scripts && npm run build --workspace=frontend
     startCommand: uv run --frozen --no-dev uvicorn accountable.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/health
     envVars:
